@@ -6,6 +6,7 @@ use App\Http\Requests\ProdukRequest;
 use App\Models\Produk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProdukController extends Controller
@@ -16,9 +17,10 @@ class ProdukController extends Controller
         $q = trim((string) $request->query('q', ''));
 
         // Pekerja tidak pernah memuat kolom harga_beli.
+        // Kolom gambar aman dilihat semua peran, jadi ikut dimuat.
         $kolom = $pemilik
-            ? ['id', 'nama_produk', 'stok', 'harga_beli', 'harga_jual']
-            : ['id', 'nama_produk', 'stok', 'harga_jual'];
+            ? ['id', 'nama_produk', 'stok', 'harga_beli', 'harga_jual', 'gambar']
+            : ['id', 'nama_produk', 'stok', 'harga_jual', 'gambar'];
 
         $ambang = (int) config('toko.stok_menipis', 5);
 
@@ -53,7 +55,14 @@ class ProdukController extends Controller
 
     public function store(ProdukRequest $request): RedirectResponse
     {
-        Produk::create($request->safe()->only(['nama_produk', 'stok', 'harga_beli', 'harga_jual']));
+        $data = $request->safe()->only(['nama_produk', 'stok', 'harga_beli', 'harga_jual']);
+
+        // Simpan file gambar (kalau ada), lalu catat alamatnya di database.
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('produk', 'public');
+        }
+
+        Produk::create($data);
 
         return redirect()->route('produk.index')->with('status', 'Produk berhasil ditambahkan.');
     }
@@ -65,7 +74,17 @@ class ProdukController extends Controller
 
     public function update(ProdukRequest $request, Produk $produk): RedirectResponse
     {
-        $produk->update($request->safe()->only(['nama_produk', 'stok', 'harga_beli', 'harga_jual']));
+        $data = $request->safe()->only(['nama_produk', 'stok', 'harga_beli', 'harga_jual']);
+
+        // Kalau ada gambar baru, hapus gambar lama lalu simpan yang baru.
+        if ($request->hasFile('gambar')) {
+            if ($produk->gambar) {
+                Storage::disk('public')->delete($produk->gambar);
+            }
+            $data['gambar'] = $request->file('gambar')->store('produk', 'public');
+        }
+
+        $produk->update($data);
 
         return redirect()->route('produk.index')->with('status', 'Produk berhasil diperbarui.');
     }
@@ -77,6 +96,11 @@ class ProdukController extends Controller
                 'error',
                 'Produk "'.$produk->nama_produk.'" sudah memiliki riwayat penjualan dan tidak dapat dihapus. Atur stok menjadi 0 melalui menu ubah.'
             );
+        }
+
+        // Hapus file gambarnya juga supaya folder tidak menumpuk.
+        if ($produk->gambar) {
+            Storage::disk('public')->delete($produk->gambar);
         }
 
         $produk->delete();

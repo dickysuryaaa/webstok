@@ -35,6 +35,7 @@ class ProdukRequest extends FormRequest
                 },
             ],
             'konfirmasi_rugi' => ['nullable', 'boolean'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -44,6 +45,7 @@ class ProdukRequest extends FormRequest
             'nama_produk' => 'nama produk',
             'harga_beli' => 'harga beli',
             'harga_jual' => 'harga jual',
+            'gambar' => 'gambar produk',
         ];
     }
 }
