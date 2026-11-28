@@ -77,7 +77,10 @@
                         <li>
                             <x-card class="p-4">
                                 <div class="flex items-start justify-between gap-2">
-                                    <div class="min-w-0 font-semibold text-slate-900 break-words">{{ $p->nama_produk }}</div>
+                                    <div class="flex min-w-0 items-center gap-3">
+                                        <x-produk-gambar :produk="$p" />
+                                        <div class="min-w-0 font-semibold text-slate-900 break-words">{{ $p->nama_produk }}</div>
+                                    </div>
                                     <x-stok-badge :stok="$p->stok" :ambang="$ambang" />
                                 </div>
                                 <dl class="mt-3 grid grid-cols-2 gap-2 text-sm">
@@ -139,7 +142,12 @@
                             <tbody class="divide-y divide-slate-100">
                                 @foreach ($produk as $p)
                                     <tr class="hover:bg-slate-50/70 transition-colors">
-                                        <td class="px-4 py-3 font-medium text-slate-900">{{ $p->nama_produk }}</td>
+                                        <td class="px-4 py-3 font-medium text-slate-900">
+                                            <div class="flex items-center gap-3">
+                                                <x-produk-gambar :produk="$p" />
+                                                <span>{{ $p->nama_produk }}</span>
+                                            </div>
+                                        </td>
                                         <td class="px-4 py-3 text-right tabular-nums font-semibold {{ $p->stok === 0 ? 'text-rose-600' : ($p->stok <= $ambang ? 'text-amber-700' : 'text-slate-900') }}">{{ $p->stok }}</td>
                                         <td class="px-4 py-3"><x-stok-badge :stok="$p->stok" :ambang="$ambang" /></td>
                                         @if ($pemilik)
