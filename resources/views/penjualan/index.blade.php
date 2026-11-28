@@ -75,7 +75,7 @@
             <section>
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
                     <h3 class="font-semibold text-slate-800">Pilih Produk</h3>
-                    <input type="search" x-model="kataKunci" placeholder="Saring produk (opsional)" autocomplete="off"
+                    <input type="search" x-model="kataKunci" placeholder="Cari nama produk" autocomplete="off"
                            class="block w-full sm:w-72 min-h-[44px] border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 rounded-lg shadow-sm">
                 </div>
 
