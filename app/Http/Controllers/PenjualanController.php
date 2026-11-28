@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PenjualanRequest;
+use App\Http\Requests\KeranjangRequest;
 use App\Models\Penjualan;
 use App\Models\Produk;
 use App\Services\PenjualanService;
@@ -66,6 +67,17 @@ class PenjualanController extends Controller
             'status',
             'Penjualan tercatat: '.$produk->nama_produk.' x '.$penjualan->jumlah
                 .' = '.Rupiah::format($penjualan->total_harga).'. Sisa stok: '.$produk->stok.' unit.'
+        );
+    }
+
+    public function storeKeranjang(KeranjangRequest $request, PenjualanService $service): RedirectResponse
+    {
+        $hasil = $service->catatBanyak($request->user(), $request->validated('items'));
+
+        return redirect()->route('penjualan.index')->with(
+            'status',
+            'Penjualan tercatat ('.$hasil->count().' barang): total '
+            .Rupiah::format($hasil->sum('total_harga')).'. Kode: '.$hasil->first()->kode_transaksi.'.'
         );
     }
 }

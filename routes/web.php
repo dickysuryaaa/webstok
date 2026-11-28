@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');
     Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
+    Route::post('/penjualan/keranjang', [PenjualanController::class, 'storeKeranjang'])->name('penjualan.keranjang');
 
     // Hanya pemilik.
     Route::middleware('role:pemilik')->group(function () {
