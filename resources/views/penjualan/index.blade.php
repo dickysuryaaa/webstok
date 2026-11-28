@@ -26,12 +26,14 @@
 
     <div class="py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6"
+             @pageshow.window="kirim = false"
              x-data="{
                 produk: @js($pilihan),
                 keranjang: @js($keranjangAwal),
                 kataKunci: '',
                 selectedId: null,
                 jumlah: 1,
+                kirim: false,
                 ambang: {{ $ambang }},
                 rp(n) { return 'Rp ' + new Intl.NumberFormat('id-ID').format(n); },
                 cari(id) { return this.produk.find(p => p.id === id) ?? null; },
@@ -169,7 +171,8 @@
 
                     <p x-show="keranjang.length === 0" class="text-sm text-slate-500">Keranjang masih kosong.</p>
 
-                    <form method="POST" action="{{ route('penjualan.keranjang') }}" class="space-y-4">
+                    <form method="POST" action="{{ route('penjualan.keranjang') }}" class="space-y-4"
+                          @submit="setTimeout(() => kirim = true, 50)">
                         @csrf
 
                         <ul class="divide-y divide-slate-100" x-show="keranjang.length > 0" x-cloak>
@@ -214,15 +217,24 @@
                                   x-text="rp(total)"></span>
                         </div>
 
-                        <button type="submit" :disabled="keranjang.length === 0"
-                                class="inline-flex w-full items-center justify-center gap-2 min-h-[52px] rounded-lg bg-emerald-600 font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300">
-                            <x-icon name="check" /> Simpan Penjualan
-                        </button>
+                        <div class="grid gap-2 sm:grid-cols-2">
+                            {{-- Tunai: memakai alamat form (penjualan.keranjang) --}}
+                            <button type="submit" :disabled="keranjang.length === 0 || kirim"
+                                    class="inline-flex w-full items-center justify-center gap-2 min-h-[52px] rounded-lg bg-emerald-600 font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300">
+                                <x-icon name="check" /> Simpan Penjualan (Tunai)
+                            </button>
+
+                            {{-- QR: formaction mengalihkan form yang sama ke alamat pembayaran QR --}}
+                            <button type="submit" formaction="{{ route('penjualan.qr.buat') }}" :disabled="keranjang.length === 0 || kirim"
+                                    class="inline-flex w-full items-center justify-center gap-2 min-h-[52px] rounded-lg border border-emerald-600 bg-white font-semibold text-emerald-700 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:border-slate-300 disabled:text-slate-400">
+                                <x-icon name="receipt" class="h-5 w-5" /> Bayar dengan QR
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>
 
-                        {{-- Daftar penjualan hari ini, dikelompokkan per transaksi --}}
+            {{-- Daftar penjualan hari ini, dikelompokkan per transaksi --}}
             @php
                 // Penjualan lama tanpa kode: setiap baris menjadi kelompok sendiri.
                 $transaksi = $hariIni->groupBy(fn ($j) => $j->kode_transaksi ?? 'lama-'.$j->id);
@@ -241,7 +253,11 @@
                 @else
                     <ul class="space-y-3">
                         @foreach ($transaksi as $baris)
-                            @php $pertama = $baris->first(); @endphp
+                            @php
+                                $pertama = $baris->first();
+                                $statusBayar = $pertama->status_pembayaran ?? 'lunas';
+                                $online = ($pertama->metode_pembayaran ?? 'tunai') === 'online';
+                            @endphp
                             <li>
                                 <x-card class="p-4">
                                     <div class="flex items-start justify-between gap-3">
@@ -250,10 +266,21 @@
                                             @if ($pertama->kode_transaksi)
                                                 <div class="text-xs text-slate-500 break-all">{{ $pertama->kode_transaksi }}</div>
                                             @endif
+                                            @if ($online)
+                                                <div class="mt-1">
+                                                    @if ($statusBayar === 'menunggu')
+                                                        <span class="inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-500/30">Menunggu pembayaran</span>
+                                                    @elseif ($statusBayar === 'gagal')
+                                                        <span class="inline-block rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20">Gagal</span>
+                                                    @else
+                                                        <span class="inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">QR &middot; Lunas</span>
+                                                    @endif
+                                                </div>
+                                            @endif
                                         </div>
                                         <div class="shrink-0 text-right">
                                             <div class="text-xs text-slate-500">Total</div>
-                                            <div class="font-bold text-slate-900 tabular-nums">{{ Rupiah::format($baris->sum('total_harga')) }}</div>
+                                            <div class="font-bold tabular-nums {{ $statusBayar === 'gagal' ? 'text-slate-400 line-through' : 'text-slate-900' }}">{{ Rupiah::format($baris->sum('total_harga')) }}</div>
                                         </div>
                                     </div>
 
@@ -269,7 +296,14 @@
                                         @endforeach
                                     </ul>
 
-                                    @if ($pemilik)
+                                    @if ($online && $statusBayar === 'menunggu' && $pertama->kode_transaksi)
+                                        <a href="{{ route('penjualan.qr', $pertama->kode_transaksi) }}"
+                                           class="mt-3 inline-flex w-full items-center justify-center min-h-[44px] rounded-lg border border-amber-500 bg-amber-50 text-sm font-semibold text-amber-800 hover:bg-amber-100">
+                                            Lanjutkan pembayaran
+                                        </a>
+                                    @endif
+
+                                    @if ($pemilik && $statusBayar === 'lunas')
                                         @php $untung = $baris->sum('keuntungan'); @endphp
                                         <div class="mt-2 flex justify-between gap-3 border-t border-slate-100 pt-2 text-xs">
                                             <span class="text-slate-500">Keuntungan</span>
