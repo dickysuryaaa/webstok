@@ -52,7 +52,7 @@ class ProdukRequest extends FormRequest
                 },
             ],
             'konfirmasi_rugi' => ['nullable', 'boolean'],
-            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gambar' => ['nullable', 'bail', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
 
         // Harga beli: wajib untuk tambah (semua peran) dan ubah oleh pemilik.
