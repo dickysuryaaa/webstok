@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Produk;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProdukSeeder extends Seeder
 {
@@ -25,14 +27,43 @@ class ProdukSeeder extends Seeder
         ];
 
         foreach ($daftar as [$nama, $stok, $hargaBeli, $hargaJual]) {
-            Produk::updateOrCreate(
-                ['nama_produk' => $nama],
-                [
-                    'stok' => $stok,
-                    'harga_beli' => $hargaBeli,
-                    'harga_jual' => $hargaJual,
-                ]
-            );
+            $data = [
+                'stok' => $stok,
+                'harga_beli' => $hargaBeli,
+                'harga_jual' => $hargaJual,
+            ];
+
+            // Kalau ada fotonya di database/seeders/gambar, salin dan isi kolom gambar.
+            // Kalau tidak ada, kolom gambar tidak disentuh (gambar yang sudah ada tidak terhapus).
+            $gambar = $this->salinGambar($nama);
+            if ($gambar !== null) {
+                $data['gambar'] = $gambar;
+            }
+
+            Produk::updateOrCreate(['nama_produk' => $nama], $data);
         }
+    }
+
+    /**
+     * Cari foto di database/seeders/gambar dengan nama file = nama produk
+     * (huruf kecil, spasi jadi "-"), lalu salin ke disk "public" folder "produk".
+     * Mengembalikan alamat file untuk kolom gambar, atau null kalau fotonya tidak ada.
+     */
+    private function salinGambar(string $namaProduk): ?string
+    {
+        $slug = Str::slug($namaProduk);
+
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $ekstensi) {
+            $sumber = database_path("seeders/gambar/{$slug}.{$ekstensi}");
+
+            if (is_file($sumber)) {
+                $tujuan = "produk/{$slug}.{$ekstensi}";
+                Storage::disk('public')->put($tujuan, file_get_contents($sumber));
+
+                return $tujuan;
+            }
+        }
+
+        return null;
     }
 }
