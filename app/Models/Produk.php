@@ -15,8 +15,7 @@ class Produk extends Model
 
     protected $table = 'produk';
 
-    protected $fillable = ['nama_produk', 'stok', 'harga_beli', 'harga_jual'];
-
+    protected $fillable = ['nama_produk', 'stok', 'harga_beli', 'harga_jual', 'gambar'];
     protected function casts(): array
     {
         return [
