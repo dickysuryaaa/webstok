@@ -16,12 +16,14 @@ class Produk extends Model
     protected $table = 'produk';
 
     protected $fillable = ['nama_produk', 'stok', 'harga_beli', 'harga_jual', 'gambar'];
+
     protected function casts(): array
     {
         return [
             'stok' => 'integer',
             'harga_beli' => 'integer',
             'harga_jual' => 'integer',
+            'gambar' => 'string',
         ];
     }
 

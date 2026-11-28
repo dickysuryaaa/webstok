@@ -101,10 +101,14 @@
                                         </div>
                                     @endif
                                 </dl>
-                                <div class="mt-3 grid {{ $pemilik ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
+                                <div class="mt-3 grid {{ $pemilik ? 'grid-cols-3' : 'grid-cols-2' }} gap-2">
                                     <a href="{{ route('produk.edit', $p) }}"
                                        class="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                                         <x-icon name="pencil" class="h-4 w-4" /> Ubah
+                                    </a>
+                                    <a href="{{ route('produk.gambar.edit', $p) }}"
+                                       class="inline-flex items-center justify-center min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                                        Gambar
                                     </a>
                                     @if ($pemilik)
                                         <button type="button" @click="konfirmasi(@js(route('produk.destroy', $p)), @js($p->nama_produk))"
@@ -143,7 +147,11 @@
                                         <td class="px-4 py-3 font-medium text-slate-900">
                                             <div class="flex items-center gap-3">
                                                 <x-produk-gambar :produk="$p" />
-                                                <span>{{ $p->nama_produk }}</span>
+                                                <div>
+                                                    <span>{{ $p->nama_produk }}</span>
+                                                    <a href="{{ route('produk.gambar.edit', $p) }}"
+                                                       class="block text-xs font-medium text-emerald-700 hover:text-emerald-800">Kelola Gambar</a>
+                                                </div>
                                             </div>
                                         </td>
                                         <td class="px-4 py-3 text-right tabular-nums font-semibold {{ $p->stok === 0 ? 'text-rose-600' : ($p->stok <= $ambang ? 'text-amber-700' : 'text-slate-900') }}">{{ $p->stok }}</td>

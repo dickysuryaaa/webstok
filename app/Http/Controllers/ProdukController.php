@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProdukGambarRequest;
 use App\Http\Requests\ProdukRequest;
 use App\Models\Produk;
 use Illuminate\Http\RedirectResponse;
@@ -113,5 +114,38 @@ class ProdukController extends Controller
         $produk->delete();
 
         return redirect()->route('produk.index')->with('status', 'Produk berhasil dihapus.');
+    }
+
+    public function editGambar(Produk $produk): View
+    {
+        return view('produk.gambar', [
+            'produk' => $produk,
+        ]);
+    }
+
+    /**
+     * Menyimpan atau mengganti gambar produk.
+     */
+    public function updateGambar(
+        ProdukGambarRequest $request,
+        Produk $produk
+    ): RedirectResponse {
+
+        $gambarBaru = $request->file('gambar')
+            ->store('produk', 'public');
+
+        // Menghapus gambar lama jika tersedia.
+        if ($produk->gambar) {
+            Storage::disk('public')->delete($produk->gambar);
+        }
+
+        // Memperbarui lokasi gambar di database.
+        $produk->update([
+            'gambar' => $gambarBaru,
+        ]);
+
+        return redirect()
+            ->route('produk.index')
+            ->with('status', 'Gambar produk berhasil diperbarui.');
     }
 }
