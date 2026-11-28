@@ -77,14 +77,16 @@
         </div>
     </div>
 
-    {{-- Kalkulasi langsung keuntungan per unit --}}
-    <div class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3"
-         :class="!lengkap ? 'border-slate-200 bg-slate-50' : (rugi ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50')">
-        <span class="text-sm font-medium text-slate-700">Keuntungan per unit</span>
-        <span class="text-lg font-bold tabular-nums"
-              :class="!lengkap ? 'text-slate-400' : (rugi ? 'text-rose-600' : 'text-emerald-700')"
-              x-text="lengkap ? rp(untung) : 'Rp -'">Rp -</span>
-    </div>
+    {{-- Kalkulasi langsung keuntungan per unit (hanya pemilik) --}}
+    @if (auth()->user()->isPemilik())
+        <div class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3"
+             :class="!lengkap ? 'border-slate-200 bg-slate-50' : (rugi ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50')">
+            <span class="text-sm font-medium text-slate-700">Keuntungan per unit</span>
+            <span class="text-lg font-bold tabular-nums"
+                  :class="!lengkap ? 'text-slate-400' : (rugi ? 'text-rose-600' : 'text-emerald-700')"
+                  x-text="lengkap ? rp(untung) : 'Rp -'">Rp -</span>
+        </div>
+    @endif
 
     <div class="rounded-xl border p-3 transition"
          :class="rugi ? (rugiDicentang ? 'border-amber-300 bg-amber-50' : 'border-rose-300 bg-rose-50 ring-2 ring-rose-200') : 'border-slate-200'">

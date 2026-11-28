@@ -9,7 +9,19 @@ class ProdukRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isPemilik() ?? false;
+        $user = $this->user();
+
+        if (! $user) {
+            return false;
+        }
+
+        // Ada {produk} di alamat = sedang ubah: hanya pemilik.
+        if ($this->route('produk')) {
+            return $user->isPemilik();
+        }
+
+        // Tidak ada {produk} = sedang tambah: pemilik dan pekerja boleh.
+        return true;
     }
 
     public function rules(): array
