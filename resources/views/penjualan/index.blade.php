@@ -222,76 +222,64 @@
                 </div>
             </div>
 
-            {{-- Daftar penjualan hari ini --}}
+                        {{-- Daftar penjualan hari ini, dikelompokkan per transaksi --}}
+            @php
+                // Penjualan lama tanpa kode: setiap baris menjadi kelompok sendiri.
+                $transaksi = $hariIni->groupBy(fn ($j) => $j->kode_transaksi ?? 'lama-'.$j->id);
+            @endphp
             <section>
                 <div class="flex items-center justify-between gap-2 mb-3">
-                    <h3 class="font-semibold text-slate-800">Penjualan hari ini ({{ $hariIni->count() }})</h3>
+                    <h3 class="font-semibold text-slate-800">Penjualan hari ini ({{ $transaksi->count() }} transaksi)</h3>
                     <span class="text-xs text-slate-500">{{ now()->locale('id')->translatedFormat('d F Y') }}</span>
                 </div>
 
-                @if ($hariIni->isEmpty())
+                @if ($transaksi->isEmpty())
                     <x-card class="p-6 flex flex-col items-center gap-2 text-center text-sm text-slate-500">
                         <x-icon name="receipt" class="h-8 w-8 text-slate-300" />
                         Belum ada penjualan hari ini.
                     </x-card>
                 @else
-                    {{-- Kartu: layar sempit --}}
-                    <ul class="space-y-3 md:hidden">
-                        @foreach ($hariIni as $j)
+                    <ul class="space-y-3">
+                        @foreach ($transaksi as $baris)
+                            @php $pertama = $baris->first(); @endphp
                             <li>
-                                <x-card class="p-4 flex gap-3">
-                                    <span class="flex h-11 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-semibold text-slate-700 tabular-nums">
-                                        {{ $j->tanggal_penjualan->format('H:i') }}
-                                    </span>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="font-semibold text-slate-900 break-words">{{ $j->produk->nama_produk }}</div>
-                                        <div class="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-                                            <span class="text-slate-500 tabular-nums">{{ $j->jumlah }} unit</span>
-                                            <span class="font-semibold text-slate-900 tabular-nums">{{ Rupiah::format($j->total_harga) }}</span>
+                                <x-card class="p-4">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <div class="text-sm font-semibold text-slate-900 tabular-nums">{{ $pertama->tanggal_penjualan->format('H:i') }}</div>
+                                            @if ($pertama->kode_transaksi)
+                                                <div class="text-xs text-slate-500 break-all">{{ $pertama->kode_transaksi }}</div>
+                                            @endif
                                         </div>
-                                        @if ($pemilik)
-                                            <div class="mt-0.5 flex justify-between gap-3 text-xs">
-                                                <span class="text-slate-500">Keuntungan</span>
-                                                <span class="tabular-nums font-medium {{ $j->keuntungan < 0 ? 'text-rose-600' : 'text-emerald-700' }}">{{ Rupiah::format($j->keuntungan) }}</span>
-                                            </div>
-                                        @endif
+                                        <div class="shrink-0 text-right">
+                                            <div class="text-xs text-slate-500">Total</div>
+                                            <div class="font-bold text-slate-900 tabular-nums">{{ Rupiah::format($baris->sum('total_harga')) }}</div>
+                                        </div>
                                     </div>
+
+                                    <ul class="mt-3 divide-y divide-slate-100 text-sm">
+                                        @foreach ($baris as $j)
+                                            <li class="flex items-baseline justify-between gap-3 py-2">
+                                                <span class="min-w-0 break-words text-slate-800">
+                                                    {{ $j->produk->nama_produk }}
+                                                    <span class="text-slate-500 tabular-nums">x {{ $j->jumlah }}</span>
+                                                </span>
+                                                <span class="shrink-0 tabular-nums text-slate-700">{{ Rupiah::format($j->total_harga) }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+
+                                    @if ($pemilik)
+                                        @php $untung = $baris->sum('keuntungan'); @endphp
+                                        <div class="mt-2 flex justify-between gap-3 border-t border-slate-100 pt-2 text-xs">
+                                            <span class="text-slate-500">Keuntungan</span>
+                                            <span class="tabular-nums font-medium {{ $untung < 0 ? 'text-rose-600' : 'text-emerald-700' }}">{{ Rupiah::format($untung) }}</span>
+                                        </div>
+                                    @endif
                                 </x-card>
                             </li>
                         @endforeach
                     </ul>
-
-                    {{-- Tabel: layar lebar --}}
-                    <x-card class="hidden md:block overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full text-sm">
-                                <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
-                                    <tr>
-                                        <th class="px-4 py-3">Waktu</th>
-                                        <th class="px-4 py-3">Produk</th>
-                                        <th class="px-4 py-3 text-right">Jumlah</th>
-                                        <th class="px-4 py-3 text-right">Total</th>
-                                        @if ($pemilik)
-                                            <th class="px-4 py-3 text-right">Keuntungan</th>
-                                        @endif
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    @foreach ($hariIni as $j)
-                                        <tr class="hover:bg-slate-50/70">
-                                            <td class="px-4 py-3 text-slate-500 tabular-nums">{{ $j->tanggal_penjualan->format('H:i') }}</td>
-                                            <td class="px-4 py-3 font-medium text-slate-900">{{ $j->produk->nama_produk }}</td>
-                                            <td class="px-4 py-3 text-right tabular-nums">{{ $j->jumlah }}</td>
-                                            <td class="px-4 py-3 text-right font-semibold tabular-nums">{{ Rupiah::format($j->total_harga) }}</td>
-                                            @if ($pemilik)
-                                                <td class="px-4 py-3 text-right tabular-nums {{ $j->keuntungan < 0 ? 'text-rose-600' : 'text-emerald-700' }}">{{ Rupiah::format($j->keuntungan) }}</td>
-                                            @endif
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </x-card>
                 @endif
             </section>
         </div>

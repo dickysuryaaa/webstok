@@ -33,7 +33,7 @@ class PenjualanController extends Controller
             ->values();
 
         // Kolom keuntungan hanya dimuat dari DB untuk pemilik.
-        $kolom = ['id', 'produk_id', 'jumlah', 'total_harga', 'tanggal_penjualan'];
+                $kolom = ['id', 'produk_id', 'jumlah', 'total_harga', 'tanggal_penjualan', 'kode_transaksi'];
         if ($pemilik) {
             $kolom[] = 'keuntungan';
         }
