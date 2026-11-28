@@ -15,7 +15,8 @@ class Penjualan extends Model
     protected $table = 'penjualan';
 
     protected $fillable = [
-        'produk_id', 'user_id', 'jumlah', 'total_harga', 'keuntungan', 'tanggal_penjualan',
+        'produk_id', 'user_id', 'jumlah', 'total_harga', 'keuntungan',
+        'tanggal_penjualan', 'kode_transaksi', 'metode_pembayaran', 'status_pembayaran',
     ];
 
     protected function casts(): array
