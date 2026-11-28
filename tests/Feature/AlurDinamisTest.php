@@ -11,15 +11,17 @@ class AlurDinamisTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_form_penjualan_memiliki_method_action_csrf_dan_field(): void
+    public function test_form_penjualan_memakai_keranjang_dengan_method_action_csrf_dan_field(): void
     {
         $html = $this->actingAs(User::factory()->create())
             ->get(route('penjualan.index'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('method="POST" action="'.route('penjualan.store').'"', $html);
+        $this->assertStringContainsString('method="POST" action="'.route('penjualan.keranjang').'"', $html);
         $this->assertStringContainsString('name="_token"', $html);
-        $this->assertStringContainsString('name="produk_id"', $html);
-        $this->assertStringContainsString('name="jumlah"', $html);
+        $this->assertStringContainsString('items[', $html);
+        $this->assertStringContainsString('][produk_id]', $html);
+        $this->assertStringContainsString('][jumlah]', $html);
+        $this->assertStringContainsString('Tambah ke Keranjang', $html);
         $this->assertStringContainsString('Simpan Penjualan', $html);
     }
 
