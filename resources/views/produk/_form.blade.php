@@ -3,7 +3,7 @@
     $angka = $field.' ps-10 tabular-nums';
 @endphp
 
-<form method="POST" action="{{ $action }}" class="space-y-5"
+<form method="POST" action="{{ $action }}" class="space-y-5" enctype="multipart/form-data"
       x-data="{
           beli: @js((string) old('harga_beli', $produk->harga_beli)),
           jual: @js((string) old('harga_jual', $produk->harga_jual)),
@@ -25,6 +25,24 @@
         <input id="nama_produk" name="nama_produk" type="text" maxlength="150" required class="{{ $field }}"
                value="{{ old('nama_produk', $produk->nama_produk) }}">
         <x-input-error :messages="$errors->get('nama_produk')" class="mt-2" />
+    </div>
+
+    {{-- Gambar produk (opsional) --}}
+    <div>
+        <x-input-label for="gambar" value="Gambar produk (opsional)" />
+
+        @if ($produk->gambar)
+            <img src="{{ asset('storage/'.$produk->gambar) }}"
+                 alt="Gambar {{ $produk->nama_produk }}"
+                 class="mt-2 h-32 w-32 rounded-lg border border-slate-200 object-cover">
+            <p class="mt-1 text-xs text-slate-500">Pilih file baru untuk mengganti gambar ini.</p>
+        @endif
+
+        <input id="gambar" name="gambar" type="file"
+               accept="image/jpeg,image/png,image/webp"
+               class="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:min-h-[44px] file:rounded-lg file:border-0 file:bg-emerald-50 file:px-4 file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+        <p class="mt-1 text-xs text-slate-500">Format JPG, PNG, atau WEBP. Maksimal 2 MB.</p>
+        <x-input-error :messages="$errors->get('gambar')" class="mt-2" />
     </div>
 
     <div>
