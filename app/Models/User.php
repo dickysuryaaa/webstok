@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
@@ -21,9 +22,16 @@ class User extends Authenticatable
 
     public const ROLE_PEKERJA = 'pekerja';
 
+    public const ROLE_PEMBELI = 'pembeli';
+
     public function isPemilik(): bool
     {
         return $this->role === self::ROLE_PEMILIK;
+    }
+
+    public function pesanan(): HasMany
+    {
+        return $this->hasMany(Pesanan::class);
     }
 
     /**
