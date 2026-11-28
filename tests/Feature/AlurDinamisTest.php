@@ -35,14 +35,16 @@ class AlurDinamisTest extends TestCase
         $this->actingAs($pekerja)->get(route('penjualan.index'))->assertSee('Barang Tampil')->assertSee('Rp 4.500');
     }
 
-    public function test_tombol_tambah_dan_ubah_terlihat_untuk_pemilik_saja(): void
+    public function test_tombol_tambah_dan_ubah_terlihat_untuk_semua_tapi_hapus_hanya_untuk_pemilik(): void
     {
         Produk::factory()->create();
 
+        // 'Hapus produk?' adalah judul jendela konfirmasi hapus, yang hanya dirender untuk pemilik.
         $this->actingAs(User::factory()->pemilik()->create())->get(route('produk.index'))
-            ->assertSee('Tambah Produk')->assertSee('Ubah');
+            ->assertSee('Tambah Produk')->assertSee('Ubah')->assertSee('Hapus produk?');
+
         $this->actingAs(User::factory()->create())->get(route('produk.index'))
-            ->assertDontSee('Tambah Produk')->assertDontSee('Ubah');
+            ->assertSee('Tambah Produk')->assertSee('Ubah')->assertDontSee('Hapus produk?');
     }
 
     public function test_form_ubah_memuat_nilai_lama(): void
