@@ -74,7 +74,14 @@ class ProdukController extends Controller
 
     public function update(ProdukRequest $request, Produk $produk): RedirectResponse
     {
-        $data = $request->safe()->only(['nama_produk', 'stok', 'harga_beli', 'harga_jual']);
+        // Pekerja hanya boleh mengubah nama, stok, harga jual, dan gambar.
+        // Harga beli hanya disimpan kalau yang mengubah adalah pemilik.
+        $kolom = ['nama_produk', 'stok', 'harga_jual'];
+        if ($request->user()->isPemilik()) {
+            $kolom[] = 'harga_beli';
+        }
+
+        $data = $request->safe()->only($kolom);
 
         // Kalau ada gambar baru, hapus gambar lama lalu simpan yang baru.
         if ($request->hasFile('gambar')) {

@@ -24,9 +24,11 @@ Route::middleware('chatbot.akses')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
 
-    // Tambah produk: boleh untuk pemilik DAN pekerja.
+    // Tambah dan ubah produk: pemilik DAN pekerja (pekerja terbatas, diatur di request/controller/view).
     Route::get('/produk/create', [ProdukController::class, 'create'])->name('produk.create');
     Route::post('/produk', [ProdukController::class, 'store'])->name('produk.store');
+    Route::get('/produk/{produk}/edit', [ProdukController::class, 'edit'])->name('produk.edit');
+    Route::put('/produk/{produk}', [ProdukController::class, 'update'])->name('produk.update');
 
     Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');
     Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
@@ -34,9 +36,6 @@ Route::middleware('auth')->group(function () {
     // Hanya pemilik.
     Route::middleware('role:pemilik')->group(function () {
         Route::get('/chatbot/log', [ChatbotController::class, 'log'])->name('chatbot.log');
-
-        Route::get('/produk/{produk}/edit', [ProdukController::class, 'edit'])->name('produk.edit');
-        Route::put('/produk/{produk}', [ProdukController::class, 'update'])->name('produk.update');
         Route::delete('/produk/{produk}', [ProdukController::class, 'destroy'])->name('produk.destroy');
     });
 

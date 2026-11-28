@@ -1,11 +1,16 @@
 @php
     $field = 'mt-1 block w-full min-h-[44px] border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 rounded-lg shadow-sm';
     $angka = $field.' ps-10 tabular-nums';
+
+    $pemilik = auth()->user()->isPemilik();
+    // Harga beli tampil untuk pemilik, atau untuk siapa pun saat MENAMBAH produk.
+    // Pekerja yang MENGUBAH produk tidak boleh melihat harga beli yang tersimpan.
+    $tampilBeli = $pemilik || ! $produk->exists;
 @endphp
 
 <form method="POST" action="{{ $action }}" class="space-y-5" enctype="multipart/form-data"
       x-data="{
-          beli: @js((string) old('harga_beli', $produk->harga_beli)),
+          beli: @js($tampilBeli ? (string) old('harga_beli', $produk->harga_beli) : ''),
           jual: @js((string) old('harga_jual', $produk->harga_jual)),
           rugiDicentang: @js((bool) old('konfirmasi_rugi')),
           get b() { const n = parseInt(this.beli, 10); return Number.isFinite(n) ? n : null; },
@@ -55,16 +60,18 @@
         <x-input-error :messages="$errors->get('stok')" class="mt-2" />
     </div>
 
-    <div class="grid gap-5 sm:grid-cols-2">
-        <div>
-            <x-input-label for="harga_beli" value="Harga beli (Rp)" />
-            <div class="relative">
-                <span class="pointer-events-none absolute left-3 top-1/2 mt-0.5 -translate-y-1/2 text-sm text-slate-400">Rp</span>
-                <input id="harga_beli" name="harga_beli" type="number" inputmode="numeric" min="0" step="1" required class="{{ $angka }}"
-                       x-model="beli" value="{{ old('harga_beli', $produk->harga_beli) }}">
+    <div class="grid gap-5 {{ $tampilBeli ? 'sm:grid-cols-2' : '' }}">
+        @if ($tampilBeli)
+            <div>
+                <x-input-label for="harga_beli" value="Harga beli (Rp)" />
+                <div class="relative">
+                    <span class="pointer-events-none absolute left-3 top-1/2 mt-0.5 -translate-y-1/2 text-sm text-slate-400">Rp</span>
+                    <input id="harga_beli" name="harga_beli" type="number" inputmode="numeric" min="0" step="1" required class="{{ $angka }}"
+                           x-model="beli" value="{{ old('harga_beli', $produk->harga_beli) }}">
+                </div>
+                <x-input-error :messages="$errors->get('harga_beli')" class="mt-2" />
             </div>
-            <x-input-error :messages="$errors->get('harga_beli')" class="mt-2" />
-        </div>
+        @endif
 
         <div>
             <x-input-label for="harga_jual" value="Harga jual (Rp)" />
@@ -78,7 +85,7 @@
     </div>
 
     {{-- Kalkulasi langsung keuntungan per unit (hanya pemilik) --}}
-    @if (auth()->user()->isPemilik())
+    @if ($pemilik)
         <div class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3"
              :class="!lengkap ? 'border-slate-200 bg-slate-50' : (rugi ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50')">
             <span class="text-sm font-medium text-slate-700">Keuntungan per unit</span>
@@ -88,20 +95,23 @@
         </div>
     @endif
 
-    <div class="rounded-xl border p-3 transition"
-         :class="rugi ? (rugiDicentang ? 'border-amber-300 bg-amber-50' : 'border-rose-300 bg-rose-50 ring-2 ring-rose-200') : 'border-slate-200'">
-        <label for="konfirmasi_rugi" class="flex items-center gap-3 min-h-[44px] cursor-pointer">
-            <input type="hidden" name="konfirmasi_rugi" value="0">
-            <input id="konfirmasi_rugi" name="konfirmasi_rugi" type="checkbox" value="1"
-                   @checked(old('konfirmasi_rugi')) x-model="rugiDicentang"
-                   class="h-5 w-5 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-            <span class="text-sm text-slate-700">Saya sadar harga jual lebih rendah dari harga beli (jual rugi)</span>
-        </label>
-        <p x-show="rugi && !rugiDicentang" x-cloak class="mt-1 flex items-center gap-2 text-xs font-medium text-rose-700">
-            <x-icon name="alert" class="h-4 w-4" /> Harga jual di bawah harga beli. Centang kotak ini untuk melanjutkan.
-        </p>
-        <x-input-error :messages="$errors->get('konfirmasi_rugi')" class="mt-2" />
-    </div>
+    {{-- Konfirmasi jual rugi: hanya kalau harga beli tampil di form --}}
+    @if ($tampilBeli)
+        <div class="rounded-xl border p-3 transition"
+             :class="rugi ? (rugiDicentang ? 'border-amber-300 bg-amber-50' : 'border-rose-300 bg-rose-50 ring-2 ring-rose-200') : 'border-slate-200'">
+            <label for="konfirmasi_rugi" class="flex items-center gap-3 min-h-[44px] cursor-pointer">
+                <input type="hidden" name="konfirmasi_rugi" value="0">
+                <input id="konfirmasi_rugi" name="konfirmasi_rugi" type="checkbox" value="1"
+                       @checked(old('konfirmasi_rugi')) x-model="rugiDicentang"
+                       class="h-5 w-5 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span class="text-sm text-slate-700">Saya sadar harga jual lebih rendah dari harga beli (jual rugi)</span>
+            </label>
+            <p x-show="rugi && !rugiDicentang" x-cloak class="mt-1 flex items-center gap-2 text-xs font-medium text-rose-700">
+                <x-icon name="alert" class="h-4 w-4" /> Harga jual di bawah harga beli. Centang kotak ini untuk melanjutkan.
+            </p>
+            <x-input-error :messages="$errors->get('konfirmasi_rugi')" class="mt-2" />
+        </div>
+    @endif
 
     <div class="flex gap-2 pt-1">
         <button type="submit"

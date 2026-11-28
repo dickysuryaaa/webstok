@@ -11,11 +11,11 @@
                 <h2 class="font-bold text-xl text-slate-900 leading-tight">Produk</h2>
                 <p class="mt-0.5 text-sm text-slate-500 tabular-nums">{{ $produk->total() }} produk</p>
             </div>
-                <a href="{{ route('produk.create') }}"
-                   class="inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-emerald-600 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
-                    <x-icon name="plus" class="h-5 w-5" />
-                    Tambah Produk
-                </a>
+            <a href="{{ route('produk.create') }}"
+               class="inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-emerald-600 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
+                <x-icon name="plus" class="h-5 w-5" />
+                Tambah Produk
+            </a>
         </div>
     </x-slot>
 
@@ -101,18 +101,18 @@
                                         </div>
                                     @endif
                                 </dl>
-                                @if ($pemilik)
-                                    <div class="mt-3 grid grid-cols-2 gap-2">
-                                        <a href="{{ route('produk.edit', $p) }}"
-                                           class="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                                            <x-icon name="pencil" class="h-4 w-4" /> Ubah
-                                        </a>
+                                <div class="mt-3 grid {{ $pemilik ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
+                                    <a href="{{ route('produk.edit', $p) }}"
+                                       class="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                                        <x-icon name="pencil" class="h-4 w-4" /> Ubah
+                                    </a>
+                                    @if ($pemilik)
                                         <button type="button" @click="konfirmasi(@js(route('produk.destroy', $p)), @js($p->nama_produk))"
                                                 class="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-rose-200 text-sm font-semibold text-rose-600 hover:bg-rose-50">
                                             <x-icon name="trash" class="h-4 w-4" /> Hapus
                                         </button>
-                                    </div>
-                                @endif
+                                    @endif
+                                </div>
                             </x-card>
                         </li>
                     @endforeach
@@ -133,8 +133,8 @@
                                     <th class="px-4 py-3 text-right">Harga jual</th>
                                     @if ($pemilik)
                                         <th class="px-4 py-3 text-right">Keuntungan/unit</th>
-                                        <th class="px-4 py-3 text-right">Aksi</th>
                                     @endif
+                                    <th class="px-4 py-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
@@ -154,20 +154,22 @@
                                         <td class="px-4 py-3 text-right tabular-nums font-semibold text-slate-900">{{ Rupiah::format($p->harga_jual) }}</td>
                                         @if ($pemilik)
                                             <td class="px-4 py-3 text-right tabular-nums {{ $p->keuntungan_per_unit < 0 ? 'text-rose-600' : 'text-emerald-700' }}">{{ Rupiah::format($p->keuntungan_per_unit) }}</td>
-                                            <td class="px-4 py-2">
-                                                <div class="flex justify-end gap-1">
-                                                    <a href="{{ route('produk.edit', $p) }}" title="Ubah" aria-label="Ubah {{ $p->nama_produk }}"
-                                                       class="inline-flex h-11 items-center justify-center gap-1.5 px-3 rounded-lg text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
-                                                        <x-icon name="pencil" class="h-4 w-4" /> Ubah
-                                                    </a>
+                                        @endif
+                                        <td class="px-4 py-2">
+                                            <div class="flex justify-end gap-1">
+                                                <a href="{{ route('produk.edit', $p) }}" title="Ubah" aria-label="Ubah {{ $p->nama_produk }}"
+                                                   class="inline-flex h-11 items-center justify-center gap-1.5 px-3 rounded-lg text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+                                                    <x-icon name="pencil" class="h-4 w-4" /> Ubah
+                                                </a>
+                                                @if ($pemilik)
                                                     <button type="button" title="Hapus" aria-label="Hapus {{ $p->nama_produk }}"
                                                             @click="konfirmasi(@js(route('produk.destroy', $p)), @js($p->nama_produk))"
                                                             class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600">
                                                         <x-icon name="trash" />
                                                     </button>
-                                                </div>
-                                            </td>
-                                        @endif
+                                                @endif
+                                            </div>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>

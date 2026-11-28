@@ -9,19 +9,14 @@ class ProdukRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
+        // Pemilik dan pekerja boleh tambah/ubah. Hapus dijaga middleware role:pemilik.
+        return $this->user() !== null;
+    }
 
-        if (! $user) {
-            return false;
-        }
-
-        // Ada {produk} di alamat = sedang ubah: hanya pemilik.
-        if ($this->route('produk')) {
-            return $user->isPemilik();
-        }
-
-        // Tidak ada {produk} = sedang tambah: pemilik dan pekerja boleh.
-        return true;
+    /** Pekerja yang sedang MENGUBAH produk (bukan menambah). */
+    private function pekerjaMengubah(): bool
+    {
+        return ! $this->user()->isPemilik() && $this->route('produk') !== null;
     }
 
     public function rules(): array
@@ -31,13 +26,23 @@ class ProdukRequest extends FormRequest
             $unik->ignore($produk->id);
         }
 
-        return [
+        $rules = [
             'nama_produk' => ['required', 'string', 'max:150', $unik],
             'stok' => ['required', 'integer', 'min:0', 'max:4294967295'],
-            'harga_beli' => ['required', 'integer', 'min:0', 'max:4294967295'],
             'harga_jual' => [
                 'required', 'integer', 'min:0', 'max:4294967295',
                 function (string $attribute, mixed $value, \Closure $fail) {
+                    if ($this->pekerjaMengubah()) {
+                        // Pekerja tidak mengirim harga beli: bandingkan dengan yang tersimpan,
+                        // tapi pesan tidak menyebut angkanya.
+                        $beli = $this->route('produk')->harga_beli;
+                        if (is_numeric($value) && (int) $value < (int) $beli) {
+                            $fail('Harga jual terlalu rendah. Hubungi pemilik toko untuk mengubahnya.');
+                        }
+
+                        return;
+                    }
+
                     $beli = $this->input('harga_beli');
                     if (is_numeric($beli) && is_numeric($value)
                         && (int) $value < (int) $beli
@@ -49,6 +54,14 @@ class ProdukRequest extends FormRequest
             'konfirmasi_rugi' => ['nullable', 'boolean'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
+
+        // Harga beli: wajib untuk tambah (semua peran) dan ubah oleh pemilik.
+        // Pekerja yang mengubah tidak punya aturan ini, jadi nilainya tidak ikut data tervalidasi.
+        if (! $this->pekerjaMengubah()) {
+            $rules['harga_beli'] = ['required', 'integer', 'min:0', 'max:4294967295'];
+        }
+
+        return $rules;
     }
 
     public function attributes(): array
