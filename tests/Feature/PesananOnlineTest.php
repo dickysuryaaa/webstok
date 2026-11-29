@@ -79,7 +79,7 @@ class PesananOnlineTest extends TestCase
             ->assertDontSee('PSN-PUNYALAIN001');
     }
 
-    public function test_produk_yang_hanya_punya_pesanan_online_tidak_bisa_dihapus(): void
+    public function test_produk_yang_hanya_punya_pesanan_online_diarsipkan_dan_hilang_dari_katalog(): void
     {
         $pelanggan = User::factory()->create(['role' => User::ROLE_PELANGGAN]);
         $pesanan = $this->buatPesanan($pelanggan, 'PSN-HAPUSPRODUK1', 'dibayar');
@@ -88,9 +88,15 @@ class PesananOnlineTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => User::ROLE_PEMILIK]))
             ->delete(route('produk.destroy', $produk))
             ->assertRedirect(route('produk.index'))
-            ->assertSessionHas('error', fn ($m) => str_contains($m, 'stok menjadi 0'));
+            ->assertSessionHas('status', fn ($m) => str_contains($m, 'diarsipkan'));
 
-        $this->assertDatabaseHas('produk', ['id' => $produk->id]);
+        $this->assertSoftDeleted('produk', ['id' => $produk->id]);
+
+        // Hilang dari katalog pelanggan, tetapi riwayat pesanan tetap menampilkan barangnya.
+        $this->flushSession();
+        $pelangganLogin = $this->actingAs($pelanggan);
+        $pelangganLogin->get('/dashboard')->assertDontSee($produk->nama_produk);
+        $pelangganLogin->get('/pembeli/pesanan')->assertSee('Keripik Contoh');
     }
 
     public function test_pekerja_tidak_bisa_membuka_riwayat_pelanggan(): void

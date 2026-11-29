@@ -99,11 +99,14 @@ class ProdukController extends Controller
 
     public function destroy(Produk $produk): RedirectResponse
     {
-        // Riwayat kasir (penjualan) dan pesanan online (detail_pesanan) sama-sama menahan penghapusan.
+        // Produk yang punya riwayat kasir (penjualan) atau pesanan online (detail_pesanan)
+        // hanya diarsipkan: hilang dari katalog dan kasir, tetapi riwayatnya tetap utuh.
         if ($produk->penjualan()->exists() || $produk->detailPesanan()->exists()) {
+            $produk->delete();
+
             return redirect()->route('produk.index')->with(
-                'error',
-                'Produk "'.$produk->nama_produk.'" sudah memiliki riwayat penjualan atau pesanan dan tidak dapat dihapus. Atur stok menjadi 0 melalui menu ubah.'
+                'status',
+                'Produk "'.$produk->nama_produk.'" memiliki riwayat, jadi diarsipkan: tidak tampil lagi di katalog dan kasir, riwayat penjualannya tetap tersimpan.'
             );
         }
 
@@ -112,7 +115,7 @@ class ProdukController extends Controller
             Storage::disk('public')->delete($produk->gambar);
         }
 
-        $produk->delete();
+        $produk->forceDelete();
 
         return redirect()->route('produk.index')->with('status', 'Produk berhasil dihapus.');
     }

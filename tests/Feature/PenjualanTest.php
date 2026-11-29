@@ -107,18 +107,21 @@ class PenjualanTest extends TestCase
         $this->assertSame(9000, $produk->fresh()->harga_jual);
     }
 
-    public function test_produk_yang_punya_penjualan_tidak_bisa_dihapus(): void
+    public function test_produk_yang_punya_penjualan_hanya_diarsipkan(): void
     {
         $pemilik = User::factory()->pemilik()->create();
-        $produk = Produk::factory()->create(['stok' => 5]);
+        $produk = Produk::factory()->create(['stok' => 5, 'nama_produk' => 'Produk Bersejarah']);
         $this->actingAs($pemilik)->post(route('penjualan.store'), ['produk_id' => $produk->id, 'jumlah' => 1]);
 
         $this->actingAs($pemilik)->delete(route('produk.destroy', $produk))
             ->assertRedirect(route('produk.index'))
-            ->assertSessionHas('error');
+            ->assertSessionHas('status', fn ($m) => str_contains($m, 'diarsipkan'));
 
-        $this->assertDatabaseHas('produk', ['id' => $produk->id]);
+        $this->assertSoftDeleted('produk', ['id' => $produk->id]);
         $this->assertSame(1, Penjualan::count());
+
+        // Riwayat tetap menampilkan nama produk yang diarsipkan.
+        $this->actingAs($pemilik)->get(route('penjualan.index'))->assertSee('Produk Bersejarah');
     }
 
     public function test_produk_tanpa_penjualan_bisa_dihapus(): void

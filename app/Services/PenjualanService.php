@@ -227,7 +227,8 @@ class PenjualanService
             // Total jumlah per produk: [produk_id => jumlah].
             $perProduk = $baris->groupBy('produk_id')->map(fn ($g) => (int) $g->sum('jumlah'));
 
-            $produk = Produk::query()
+            // withTrashed: pesanan yang sudah dibuat tetap bisa dilunasi walau produknya kemudian diarsipkan.
+            $produk = Produk::withTrashed()
                 ->whereIn('id', $perProduk->keys()->all())
                 ->orderBy('id')
                 ->lockForUpdate()

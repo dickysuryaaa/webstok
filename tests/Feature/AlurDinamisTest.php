@@ -71,15 +71,15 @@ class AlurDinamisTest extends TestCase
         $this->assertDatabaseHas('produk', ['nama_produk' => 'Barang Rugi', 'harga_jual' => 1500]);
     }
 
-    public function test_hapus_produk_bersejarah_menyarankan_stok_nol(): void
+    public function test_hapus_produk_bersejarah_mengarsipkan_bukan_menghapus_permanen(): void
     {
         $pemilik = User::factory()->pemilik()->create();
         $produk = Produk::factory()->create(['stok' => 5]);
         $this->actingAs($pemilik)->post(route('penjualan.store'), ['produk_id' => $produk->id, 'jumlah' => 1]);
 
         $this->actingAs($pemilik)->delete(route('produk.destroy', $produk))
-            ->assertSessionHas('error', fn ($m) => str_contains($m, 'stok menjadi 0'));
-        $this->assertDatabaseHas('produk', ['id' => $produk->id]);
+            ->assertSessionHas('status', fn ($m) => str_contains($m, 'diarsipkan'));
+        $this->assertSoftDeleted('produk', ['id' => $produk->id]);
     }
 
     public function test_pesan_sukses_memuat_sisa_stok_dan_dasbor_punya_tombol_catat(): void

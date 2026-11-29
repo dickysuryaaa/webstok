@@ -31,7 +31,8 @@ class Penjualan extends Model
 
     public function produk(): BelongsTo
     {
-        return $this->belongsTo(Produk::class);
+        // Produk yang diarsipkan tetap tampil di riwayat penjualan.
+        return $this->belongsTo(Produk::class)->withTrashed();
     }
 
     public function user(): BelongsTo

@@ -42,7 +42,8 @@ class ProdukSeeder extends Seeder
                 $data['gambar'] = $gambar;
             }
 
-            Produk::updateOrCreate(['nama_produk' => $nama], $data);
+            // withTrashed: nama produk bersifat unik, termasuk yang sudah diarsipkan.
+            Produk::withTrashed()->updateOrCreate(['nama_produk' => $nama], $data);
         }
     }
 

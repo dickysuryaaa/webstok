@@ -300,7 +300,8 @@ class CheckoutController extends Controller
                         ->sort()
                         ->values();
 
-                    $produkDatabase = Produk::whereIn(
+                    // withTrashed: pesanan yang sudah dibayar tetap diproses walau produknya diarsipkan.
+                    $produkDatabase = Produk::withTrashed()->whereIn(
                         'id',
                         $produkIds
                     )

@@ -210,7 +210,7 @@
                             <h3 id="judul-hapus" class="text-base font-semibold text-slate-900">Hapus produk?</h3>
                             <p class="mt-1 text-sm text-slate-600 break-words">
                                 Produk <span class="font-semibold text-slate-900" x-text="'&quot;' + hapus.nama + '&quot;'"></span> akan dihapus permanen.
-                                Produk yang sudah memiliki riwayat penjualan tidak dapat dihapus.
+                                Produk yang sudah memiliki riwayat penjualan atau pesanan hanya diarsipkan: hilang dari katalog dan kasir, riwayatnya tetap tersimpan.
                             </p>
                         </div>
                     </div>
