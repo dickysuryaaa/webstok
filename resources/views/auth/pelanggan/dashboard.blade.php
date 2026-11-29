@@ -469,9 +469,130 @@
 
         }
 
+        .keranjang-tombol-tambah {
+            margin-top: 12px;
+            width: 100%;
+            border: 0;
+            border-radius: 10px;
+            background: #0f766e;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 9px 12px;
+            cursor: pointer;
+        }
+        .keranjang-tombol-tambah:disabled { background: #cbd5e1; cursor: not-allowed; }
+        .keranjang-fab {
+            position: fixed; right: 20px; bottom: 20px; z-index: 40;
+            background: #0f766e; color: #fff; border: 0; border-radius: 999px;
+            padding: 12px 20px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.2); cursor: pointer;
+        }
+        .keranjang-overlay {
+            position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.5);
+            display: flex; justify-content: flex-end;
+        }
+        .keranjang-panel {
+            background: #fff; width: 100%; max-width: 420px; height: 100%;
+            overflow-y: auto; padding: 24px;
+        }
+        .keranjang-kolom { display: flex; flex-direction: column; gap: 14px; }
+        .keranjang-baris { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+        .keranjang-jumlah { display: flex; align-items: center; gap: 6px; }
+        .keranjang-jumlah button { width: 28px; height: 28px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer; }
+        .keranjang-pesan { font-size: 14px; color: #b91c1c; }
+        .keranjang-info { font-size: 14px; color: #475569; }
+        .keranjang-qr { width: 240px; height: 240px; margin: 0 auto; display: block; }
+        .keranjang-aksi { border: 0; border-radius: 10px; padding: 11px 14px; font-weight: 600; cursor: pointer; background: #0f766e; color: #fff; }
+        .keranjang-aksi:disabled { background: #cbd5e1; cursor: not-allowed; }
+        .keranjang-aksi-sekunder { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
     </style>
 
-    <div class="customer-catalog">
+    <script>
+        window.keranjangPelanggan = function () {
+            return {
+                buka: false,
+                item: JSON.parse(localStorage.getItem('keranjang_pelanggan') || '[]'),
+                kirim: false,
+                pesan: '',
+                pesanan: null,
+                status: '',
+                selesai: false,
+                timer: null,
+                csrf: document.querySelector('meta[name="csrf-token"]').content,
+                urlCheckout: @js(route('pembeli.checkout.store')),
+                urlVerifikasi: @js(url('/pembeli/pesanan')),
+                simpan() { localStorage.setItem('keranjang_pelanggan', JSON.stringify(this.item)); },
+                tambah(p) {
+                    const ada = this.item.find(i => i.id === p.id);
+                    if (ada) { ada.stok = p.stok; ada.jumlah = Math.min(ada.jumlah + 1, p.stok); }
+                    else { this.item.push({ ...p, jumlah: 1 }); }
+                    this.simpan();
+                    this.buka = true;
+                },
+                ubah(i, d) {
+                    i.jumlah = Math.max(1, Math.min(i.jumlah + d, i.stok));
+                    this.simpan();
+                },
+                hapus(i) { this.item = this.item.filter(x => x.id !== i.id); this.simpan(); },
+                get jumlahBarang() { return this.item.reduce((t, i) => t + i.jumlah, 0); },
+                get total() { return this.item.reduce((t, i) => t + i.harga * i.jumlah, 0); },
+                rupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); },
+                async panggil(url, body) {
+                    const r = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': this.csrf },
+                        body: JSON.stringify(body || {}),
+                    });
+                    return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
+                },
+                async checkout() {
+                    this.kirim = true; this.pesan = '';
+                    const produk = this.item.map(i => ({ produk_id: i.id, jumlah: i.jumlah }));
+                    try {
+                        const r = await this.panggil(this.urlCheckout, { produk });
+                        if (!r.ok) {
+                            this.pesan = r.data.message || 'Checkout gagal. Coba lagi.';
+                            return;
+                        }
+                        this.pesanan = r.data.pesanan;
+                        this.status = 'Menunggu pembayaran. Pindai QR dengan GoPay atau aplikasi QRIS.';
+                        this.item = []; this.simpan();
+                        this.mulaiCek();
+                    } catch (e) {
+                        this.pesan = 'Tidak dapat terhubung ke server.';
+                    } finally { this.kirim = false; }
+                },
+                mulaiCek() {
+                    clearInterval(this.timer);
+                    this.timer = setInterval(() => this.cek(), 5000);
+                },
+                async cek() {
+                    if (!this.pesanan || this.selesai) return;
+                    const r = await this.panggil(this.urlVerifikasi + '/' + this.pesanan.kode_pesanan + '/verifikasi');
+                    const sp = r.data.status_pesanan;
+                    if (sp === 'dibayar') {
+                        clearInterval(this.timer);
+                        this.status = 'Pembayaran berhasil. Terima kasih.';
+                        this.selesai = true;
+                    } else if (sp === 'dibatalkan' || sp === 'perlu_penanganan') {
+                        clearInterval(this.timer);
+                        this.status = r.data.message || 'Pesanan tidak dapat diproses.';
+                        this.selesai = true;
+                    } else if (r.data.message) {
+                        this.status = r.data.message;
+                    }
+                },
+                tutup() {
+                    clearInterval(this.timer);
+                    const muat = this.selesai;
+                    this.buka = false; this.pesanan = null; this.selesai = false;
+                    if (muat) location.reload();
+                },
+            };
+        };
+    </script>
+
+    <div class="customer-catalog" x-data="keranjangPelanggan()">
 
         <!-- Judul dan Toolbar -->
         <div class="customer-catalog-header">
@@ -739,6 +860,18 @@
 
                             </div>
 
+                            @if ($p->stok > 0)
+                                <button
+                                    type="button"
+                                    class="keranjang-tombol-tambah"
+                                    @click="tambah(@js(['id' => $p->id, 'nama' => $p->nama_produk, 'harga' => (int) $p->harga_jual, 'stok' => (int) $p->stok]))"
+                                >
+                                    Tambah ke Keranjang
+                                </button>
+                            @else
+                                <button type="button" class="keranjang-tombol-tambah" disabled>Stok Habis</button>
+                            @endif
+
                         </div>
 
                     </div>
@@ -842,6 +975,63 @@
             </div>
 
         @endif
+
+
+        <button type="button" class="keranjang-fab" @click="buka = true" x-show="!buka" x-cloak>
+            Keranjang (<span x-text="jumlahBarang"></span>)
+        </button>
+
+        <div class="keranjang-overlay" x-show="buka" x-cloak @keydown.escape.window="if (!pesanan) buka = false">
+            <div class="keranjang-panel" @click.outside="if (!pesanan) buka = false">
+
+                <template x-if="!pesanan">
+                    <div class="keranjang-kolom">
+                        <h3 class="font-semibold text-slate-800" style="font-size:18px;">Keranjang Belanja</h3>
+
+                        <p class="keranjang-info" x-show="item.length === 0">Keranjang masih kosong.</p>
+
+                        <template x-for="i in item" :key="i.id">
+                            <div class="keranjang-baris">
+                                <div>
+                                    <div class="font-semibold text-slate-800" x-text="i.nama"></div>
+                                    <div class="keranjang-info" x-text="rupiah(i.harga) + ' x ' + i.jumlah"></div>
+                                    <button type="button" class="keranjang-info" style="text-decoration:underline;background:none;border:0;cursor:pointer;padding:0;" @click="hapus(i)">Hapus</button>
+                                </div>
+                                <div class="keranjang-jumlah">
+                                    <button type="button" @click="ubah(i, -1)">-</button>
+                                    <span x-text="i.jumlah"></span>
+                                    <button type="button" @click="ubah(i, 1)" :disabled="i.jumlah >= i.stok">+</button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <div class="font-semibold text-slate-800" x-show="item.length > 0">
+                            Total: <span x-text="rupiah(total)"></span>
+                        </div>
+
+                        <p class="keranjang-pesan" x-text="pesan" x-show="pesan"></p>
+
+                        <button type="button" class="keranjang-aksi" :disabled="item.length === 0 || kirim" @click="checkout()">
+                            <span x-text="kirim ? 'Memproses...' : 'Checkout dan Bayar QR'"></span>
+                        </button>
+                        <button type="button" class="keranjang-aksi keranjang-aksi-sekunder" @click="buka = false">Lanjut Belanja</button>
+                    </div>
+                </template>
+
+                <template x-if="pesanan">
+                    <div class="keranjang-kolom">
+                        <h3 class="font-semibold text-slate-800" style="font-size:18px;">Pembayaran</h3>
+                        <p class="keranjang-info">Kode pesanan: <strong x-text="pesanan.kode_pesanan"></strong></p>
+                        <p class="font-semibold text-slate-800">Total: <span x-text="rupiah(pesanan.total_harga)"></span></p>
+                        <img class="keranjang-qr" x-show="!selesai" :src="pesanan.qr_url" alt="QR pembayaran">
+                        <p class="keranjang-info" x-text="status"></p>
+                        <button type="button" class="keranjang-aksi" x-show="!selesai" @click="cek()">Saya sudah membayar</button>
+                        <button type="button" class="keranjang-aksi keranjang-aksi-sekunder" @click="tutup()" x-text="selesai ? 'Selesai' : 'Tutup (pesanan tetap tersimpan)'"></button>
+                    </div>
+                </template>
+
+            </div>
+        </div>
 
     </div>
 

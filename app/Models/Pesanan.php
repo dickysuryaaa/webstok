@@ -26,6 +26,11 @@ class Pesanan extends Model
         'qr_url',
     ];
 
+    public function getRouteKeyName(): string
+    {
+        return 'kode_pesanan';
+    }
+
     protected function casts(): array
     {
         return [
