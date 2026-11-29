@@ -38,6 +38,11 @@ class Produk extends Model
         return $this->hasMany(Penjualan::class);
     }
 
+    public function detailPesanan(): HasMany
+    {
+        return $this->hasMany(DetailPesanan::class);
+    }
+
     public function logChatbot(): HasMany
     {
         return $this->hasMany(LogChatbot::class);

@@ -99,10 +99,11 @@ class ProdukController extends Controller
 
     public function destroy(Produk $produk): RedirectResponse
     {
-        if ($produk->penjualan()->exists()) {
+        // Riwayat kasir (penjualan) dan pesanan online (detail_pesanan) sama-sama menahan penghapusan.
+        if ($produk->penjualan()->exists() || $produk->detailPesanan()->exists()) {
             return redirect()->route('produk.index')->with(
                 'error',
-                'Produk "'.$produk->nama_produk.'" sudah memiliki riwayat penjualan dan tidak dapat dihapus. Atur stok menjadi 0 melalui menu ubah.'
+                'Produk "'.$produk->nama_produk.'" sudah memiliki riwayat penjualan atau pesanan dan tidak dapat dihapus. Atur stok menjadi 0 melalui menu ubah.'
             );
         }
 

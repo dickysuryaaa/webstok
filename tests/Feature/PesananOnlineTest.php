@@ -79,6 +79,20 @@ class PesananOnlineTest extends TestCase
             ->assertDontSee('PSN-PUNYALAIN001');
     }
 
+    public function test_produk_yang_hanya_punya_pesanan_online_tidak_bisa_dihapus(): void
+    {
+        $pelanggan = User::factory()->create(['role' => User::ROLE_PELANGGAN]);
+        $pesanan = $this->buatPesanan($pelanggan, 'PSN-HAPUSPRODUK1', 'dibayar');
+        $produk = \App\Models\Produk::findOrFail($pesanan->detailPesanan()->first()->produk_id);
+
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_PEMILIK]))
+            ->delete(route('produk.destroy', $produk))
+            ->assertRedirect(route('produk.index'))
+            ->assertSessionHas('error', fn ($m) => str_contains($m, 'stok menjadi 0'));
+
+        $this->assertDatabaseHas('produk', ['id' => $produk->id]);
+    }
+
     public function test_pekerja_tidak_bisa_membuka_riwayat_pelanggan(): void
     {
         $this->actingAs(User::factory()->create(['role' => User::ROLE_PEKERJA]))
