@@ -46,6 +46,15 @@
                 <x-input-error :messages="$errors->get('tanggal')" class="mt-2" />
             </x-card>
 
+            {{-- Pesanan QR yang belum dibayar (hanya untuk hari ini) --}}
+            @if ($adalahHariIni && $menunggu > 0)
+                <a href="{{ route('penjualan.index') }}"
+                   class="flex items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 hover:bg-amber-100">
+                    <x-icon name="alert" class="h-5 w-5 shrink-0" />
+                    <span>Ada <span class="font-semibold tabular-nums">{{ $menunggu }}</span> pesanan QR yang belum dibayar. Buka kasir untuk melanjutkan.</span>
+                </a>
+            @endif
+            
             {{-- Ringkasan --}}
             <div class="grid grid-cols-1 gap-3 {{ $pemilik ? 'sm:grid-cols-3' : 'sm:grid-cols-2' }}">
                 <x-card class="p-4 flex items-center gap-4">

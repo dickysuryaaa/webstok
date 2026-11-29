@@ -24,6 +24,8 @@ class ProdukSeeder extends Seeder
             ['Ember Plastik 15 Liter',       30, 18000, 24000],
             ['Panci Stainless 22 cm',        18, 55000, 70000],
             ['Gelas Plastik Set isi 6',       1, 14000, 19000],
+            ['Keripik Pisang Coklat 250g',             0, 0, 0],
+            ['Keripik Ubi 250g',              0, 18000, 25000],
         ];
 
         foreach ($daftar as [$nama, $stok, $hargaBeli, $hargaJual]) {

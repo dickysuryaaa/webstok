@@ -47,6 +47,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');
         Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
         Route::post('/penjualan/keranjang', [PenjualanController::class, 'storeKeranjang'])->name('penjualan.keranjang');
+
+        // Pembayaran QR (Midtrans). Kode transaksi berbentuk TRX-20261128-ABC123.
+        Route::post('/penjualan/qr', [PenjualanController::class, 'buatQr'])->name('penjualan.qr.buat');
+        Route::get('/penjualan/qr/{kode}', [PenjualanController::class, 'tampilQr'])
+            ->where('kode', 'TRX-[0-9]{8}-[A-Z0-9]{6}')->name('penjualan.qr');
+        Route::get('/penjualan/qr/{kode}/status', [PenjualanController::class, 'cekStatus'])
+            ->where('kode', 'TRX-[0-9]{8}-[A-Z0-9]{6}')->name('penjualan.qr.status');
     });
 
     // Fitur khusus pemilik.
