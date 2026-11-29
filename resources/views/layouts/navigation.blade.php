@@ -6,9 +6,14 @@
         ['Dashboard', 'Dashboard', 'dashboard', 'dashboard', 'home'],
     ];
 
+    if ($pengguna->isPelanggan()) {
+        $menu[] = ['Pesanan Saya', 'Pesanan', 'pembeli.pesanan.index', 'pembeli.pesanan.index', 'receipt'];
+    }
+
     // Menu tambahan untuk pemilik dan pekerja.
     if (!$pengguna->isPelanggan()) {
         $menu[] = ['Penjualan', 'Penjualan', 'penjualan.index', 'penjualan.*', 'cart'];
+        $menu[] = ['Pesanan Online', 'Online', 'pesanan-online.index', 'pesanan-online.index', 'receipt'];
         $menu[] = ['Produk', 'Produk', 'produk.index', 'produk.*', 'box'];
         $menu[] = ['Chatbot', 'Chatbot', 'chatbot.index', 'chatbot.index', 'chat'];
     }
@@ -85,7 +90,7 @@
 {{-- Navigasi bawah khusus HP --}}
 <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200/80 pb-[env(safe-area-inset-bottom)]"
      aria-label="Navigasi utama">
-    <ul class="grid {{ count($menu) === 5 ? 'grid-cols-5' : (count($menu) === 1 ? 'grid-cols-1' : 'grid-cols-4') }}">
+    <ul class="grid {{ [1 => 'grid-cols-1', 2 => 'grid-cols-2', 3 => 'grid-cols-3', 4 => 'grid-cols-4', 5 => 'grid-cols-5', 6 => 'grid-cols-6'][min(count($menu), 6)] }}">
         @foreach ($menu as [$label, $pendek, $rute, $aktif, $ikon])
             @php $sedang = request()->routeIs($aktif); @endphp
             <li>

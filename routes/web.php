@@ -7,6 +7,8 @@ use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\ProfileController;
 use App\Services\MidtransPembeliService;
 use App\Http\Controllers\Pembeli\CheckoutController;
+use App\Http\Controllers\Pembeli\RiwayatPesananController;
+use App\Http\Controllers\PesananOnlineController;
 
 
 Route::get('/', function () {
@@ -25,6 +27,10 @@ Route::middleware(['auth', 'role:pelanggan'])
     ->prefix('pembeli')
     ->name('pembeli.')
     ->group(function () {
+        // Riwayat pesanan pelanggan
+        Route::get('/pesanan', [RiwayatPesananController::class, 'index'])
+            ->name('pesanan.index');
+
         // Membuat pesanan dan pembayaran
         Route::post('/checkout', [CheckoutController::class, 'store'])
             ->name('checkout.store');
@@ -86,6 +92,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');
         Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
         Route::post('/penjualan/keranjang', [PenjualanController::class, 'storeKeranjang'])->name('penjualan.keranjang');
+
+        // Pesanan online dari pelanggan.
+        Route::get('/pesanan-online', [PesananOnlineController::class, 'index'])->name('pesanan-online.index');
 
         // Pembayaran QR (Midtrans). Kode transaksi berbentuk TRX-20261128-ABC123.
         Route::post('/penjualan/qr', [PenjualanController::class, 'buatQr'])->name('penjualan.qr.buat');

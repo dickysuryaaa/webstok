@@ -23,8 +23,10 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
+        <!-- Migrasi memakai ALTER ... MODIFY ENUM (khusus MySQL), jadi test memakai database MySQL terpisah.
+             Buat dulu: CREATE DATABASE toko_stok_test; (jangan memakai database toko_stok, isinya terhapus tiap test). -->
+        <env name="DB_CONNECTION" value="mysql"/>
+        <env name="DB_DATABASE" value="toko_stok_test"/>
         <env name="DB_URL" value=""/>
         <env name="CHATBOT_PUBLIC" value="false"/>
         <env name="MAIL_MAILER" value="array"/>
