@@ -23,7 +23,6 @@ class User extends Authenticatable
     public const ROLE_PEKERJA = 'pekerja';
 
     public const ROLE_PELANGGAN = 'pelanggan';
-    public const ROLE_PEMBELI = 'pembeli';
 
     public function isPemilik(): bool
     {

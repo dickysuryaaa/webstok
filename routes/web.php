@@ -21,7 +21,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth')
     ->name('dashboard');
 
-Route::middleware(['auth', 'role:pembeli'])
+Route::middleware(['auth', 'role:pelanggan'])
     ->prefix('pembeli')
     ->name('pembeli.')
     ->group(function () {

@@ -10,7 +10,7 @@ return new class extends Migration
     {
         DB::statement("
             ALTER TABLE users
-            MODIFY role ENUM('pemilik', 'pekerja', 'pelanggan', 'pembeli')
+            MODIFY role ENUM('pemilik', 'pekerja', 'pembeli')
             NOT NULL DEFAULT 'pekerja'
         ");
     }
@@ -19,7 +19,7 @@ return new class extends Migration
     {
         DB::statement("
             ALTER TABLE users
-            MODIFY role ENUM('pemilik', 'pekerja', 'pelanggan')
+            MODIFY role ENUM('pemilik', 'pekerja')
             NOT NULL DEFAULT 'pekerja'
         ");
     }
