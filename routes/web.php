@@ -106,6 +106,9 @@ Route::middleware('auth')->group(function () {
 
         // Log percakapan chatbot semua pengguna (audit).
         Route::get('/chatbot/log', [ChatbotController::class, 'log'])->name('chatbot.log');
+        Route::delete('/chatbot/log', [ChatbotController::class, 'hapusSemuaLog'])->name('chatbot.log.hapus-semua');
+        Route::delete('/chatbot/log/{log}', [ChatbotController::class, 'hapusLog'])
+            ->whereNumber('log')->name('chatbot.log.hapus');
     });
 
     // Semua role yang sudah login boleh mengelola profilnya sendiri.

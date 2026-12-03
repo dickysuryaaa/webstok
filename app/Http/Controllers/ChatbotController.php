@@ -6,6 +6,7 @@ use App\Models\LogChatbot;
 use App\Models\Produk;
 use App\Services\ChatbotStokService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -41,5 +42,19 @@ class ChatbotController extends Controller
             ->paginate(20);
 
         return view('chatbot.log', ['log' => $log]);
+    }
+
+    public function hapusLog(LogChatbot $log): RedirectResponse
+    {
+        $log->delete();
+
+        return back()->with('status', 'Riwayat percakapan berhasil dihapus.');
+    }
+
+    public function hapusSemuaLog(): RedirectResponse
+    {
+        LogChatbot::query()->delete();
+
+        return redirect()->route('chatbot.log')->with('status', 'Semua riwayat percakapan berhasil dihapus.');
     }
 }
