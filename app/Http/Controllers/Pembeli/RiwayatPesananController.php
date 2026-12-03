@@ -13,9 +13,12 @@ class RiwayatPesananController extends Controller
      */
     public function index(Request $request)
     {
+        Pesanan::batalkanKedaluwarsaMilik($request->user()->id);
+
         $pesanan = Pesanan::with('detailPesanan')
             ->where('user_id', $request->user()->id)
             ->latest()
+            ->latest('id')
             ->paginate(10);
 
         return view('pembeli.pesanan', ['pesanan' => $pesanan]);

@@ -179,6 +179,18 @@ class CheckoutController extends Controller
             'Kamu tidak memiliki akses ke pesanan ini.'
         );
 
+        // Batalkan otomatis semua pesanan akun ini yang lewat 24 jam.
+        Pesanan::batalkanKedaluwarsaMilik($request->user()->id);
+        $pesanan->refresh();
+
+        if ($pesanan->status_pesanan === 'dibatalkan') {
+            return response()->json([
+                'message' => 'Pesanan dibatalkan.',
+                'status_pembayaran' => $pesanan->status_pembayaran,
+                'status_pesanan' => 'dibatalkan',
+            ], 422);
+        }
+
         if (empty($pesanan->midtrans_order_id)) {
             return response()->json([
                 'message' => 'ID pesanan Midtrans tidak tersedia.',
@@ -192,10 +204,14 @@ class CheckoutController extends Controller
             );
 
             // Memastikan nominal sesuai dengan total pesanan.
+            // Status gagal/kedaluwarsa tidak membutuhkan pencocokan nominal.
             if (
-                ! isset($hasil['jumlah']) ||
-                (int) $hasil['jumlah'] !==
-                    (int) $pesanan->total_harga
+                ! MidtransPembeliService::gagal($hasil['status'] ?? '') &&
+                (
+                    ! isset($hasil['jumlah']) ||
+                    (int) $hasil['jumlah'] !==
+                        (int) $pesanan->total_harga
+                )
             ) {
                 return response()->json([
                     'message' => 'Nominal pembayaran tidak sesuai.',

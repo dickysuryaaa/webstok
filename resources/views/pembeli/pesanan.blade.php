@@ -5,13 +5,19 @@
         'dibatalkan' => 'Dibatalkan',
         'perlu_penanganan' => 'Sedang ditangani toko',
     ];
+    $warna = [
+        'dibayar' => 'bg-emerald-100 text-emerald-800',
+        'dibatalkan' => 'bg-rose-100 text-rose-800',
+        'menunggu_pembayaran' => 'bg-amber-100 text-amber-800',
+        'perlu_penanganan' => 'bg-slate-100 text-slate-700',
+    ];
 @endphp
 
 <x-app-layout>
     <x-slot name="header">
         <div class="min-w-0">
-            <h2 class="font-bold text-xl text-slate-900 leading-tight">Pesanan Saya</h2>
-            <p class="mt-0.5 text-sm text-slate-500">Riwayat dan status pembayaran pesanan Anda.</p>
+            <h2 class="font-bold text-xl text-slate-900 leading-tight">Riwayat Pemesanan</h2>
+            <p class="mt-0.5 text-sm text-slate-500">Daftar pesanan Anda, dari yang terbaru.</p>
         </div>
     </x-slot>
 
@@ -45,9 +51,9 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <div class="font-mono text-xs text-slate-500">{{ $p->kode_pesanan }}</div>
-                            <div class="text-sm text-slate-500">{{ $p->created_at->format('d/m/Y H:i') }}</div>
+                            <div class="text-sm text-slate-500">{{ $p->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</div>
                         </div>
-                        <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                        <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $warna[$p->status_pesanan] ?? 'bg-slate-100 text-slate-700' }}">
                             {{ $label[$p->status_pesanan] ?? $p->status_pesanan }}
                         </span>
                     </div>
@@ -71,7 +77,7 @@
                             @if ($p->qr_url)
                                 <img src="{{ $p->qr_url }}" alt="QR pembayaran" class="h-48 w-48">
                             @endif
-                            <p class="text-xs text-slate-500">QR berlaku beberapa menit. Jika sudah kedaluwarsa, buat pesanan baru dari katalog.</p>
+                            <p class="text-sm font-medium text-amber-700">Bayar sebelum {{ $p->batasBayar()->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB (batas pembayaran 24 jam). Setelah itu pesanan dibatalkan otomatis.</p>
                             <button type="button" @click="cek(@js($p->kode_pesanan))"
                                     class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
                                 Periksa status pembayaran

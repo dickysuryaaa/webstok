@@ -7,7 +7,7 @@
     ];
 
     if ($pengguna->isPelanggan()) {
-        $menu[] = ['Pesanan Saya', 'Pesanan', 'pembeli.pesanan.index', 'pembeli.pesanan.index', 'receipt'];
+        $menu[] = ['Riwayat Pemesanan', 'Riwayat', 'pembeli.pesanan.index', 'pembeli.pesanan.index', 'receipt'];
     }
 
     // Menu tambahan untuk pemilik dan pekerja.

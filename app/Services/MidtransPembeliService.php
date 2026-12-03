@@ -76,10 +76,15 @@ class MidtransPembeliService
             $this->baseUrl().'/v2/'.rawurlencode($orderId).'/status'
         );
 
-        $data = $this->pastikanBerhasil(
-            $respons->json() ?? [],
-            'memeriksa status pembayaran'
-        );
+        $data = $respons->json() ?? [];
+
+        // Midtrans membalas kode 407 untuk transaksi kedaluwarsa.
+        // Itu status akhir yang valid, bukan kegagalan pemeriksaan.
+        if ((string) ($data['status_code'] ?? '') === '407') {
+            $data['transaction_status'] = 'expire';
+        } else {
+            $data = $this->pastikanBerhasil($data, 'memeriksa status pembayaran');
+        }
 
         return [
             'status' => $data['transaction_status'] ?? 'pending',
