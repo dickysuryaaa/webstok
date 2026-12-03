@@ -39,7 +39,7 @@
         @if ($produk->gambar)
             <img src="{{ asset('storage/'.$produk->gambar) }}"
                  alt="Gambar {{ $produk->nama_produk }}"
-                 class="mt-2 h-32 w-32 rounded-lg border border-slate-200 object-cover">
+                 class="mt-2 h-32 w-32 rounded-lg border border-slate-200 bg-slate-50 object-contain">
             <p class="mt-1 text-xs text-slate-500">Pilih file baru untuk mengganti gambar ini.</p>
         @endif
 
@@ -51,7 +51,7 @@
     </div>
 
     <div>
-        <x-input-label for="stok" value="Stok (unit)" />
+        <x-input-label for="stok" value="Stok" />
         <input id="stok" name="stok" type="number" inputmode="numeric" min="0" step="1" required class="{{ $field }} tabular-nums"
                value="{{ old('stok', $produk->stok ?? 0) }}">
         @if ($produk->exists)
@@ -84,11 +84,11 @@
         </div>
     </div>
 
-    {{-- Kalkulasi langsung keuntungan per unit (hanya pemilik) --}}
+    {{-- Kalkulasi langsung keuntungan per item (hanya pemilik) --}}
     @if ($pemilik)
         <div class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3"
              :class="!lengkap ? 'border-slate-200 bg-slate-50' : (rugi ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50')">
-            <span class="text-sm font-medium text-slate-700">Keuntungan per unit</span>
+            <span class="text-sm font-medium text-slate-700">Keuntungan per item</span>
             <span class="text-lg font-bold tabular-nums"
                   :class="!lengkap ? 'text-slate-400' : (rugi ? 'text-rose-600' : 'text-emerald-700')"
                   x-text="lengkap ? rp(untung) : 'Rp -'">Rp -</span>

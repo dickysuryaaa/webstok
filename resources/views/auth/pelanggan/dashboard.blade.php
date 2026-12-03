@@ -785,7 +785,7 @@
                                 @else
 
                                     <span class="customer-stock-available">
-                                        {{ $p->stok }} unit
+                                        Stok: {{ $p->stok }}
                                     </span>
 
                                 @endif

@@ -36,7 +36,7 @@ class PenjualanService
 
             if ($jumlah > $produk->stok) {
                 throw ValidationException::withMessages([
-                    'jumlah' => 'Jumlah melebihi stok. Stok "'.$produk->nama_produk.'" tersisa '.$produk->stok.' unit.',
+                    'jumlah' => 'Jumlah melebihi stok. Stok "'.$produk->nama_produk.'" tersisa '.$produk->stok.'.',
                 ]);
             }
 
@@ -107,7 +107,7 @@ class PenjualanService
                 } elseif ($p->stok === 0) {
                     $pesan[] = 'Stok "'.$p->nama_produk.'" sedang habis.';
                 } elseif ($jumlah > $p->stok) {
-                    $pesan[] = 'Jumlah "'.$p->nama_produk.'" melebihi stok. Stok tersisa '.$p->stok.' unit.';
+                    $pesan[] = 'Jumlah "'.$p->nama_produk.'" melebihi stok. Stok tersisa '.$p->stok.'.';
                 }
             }
 
@@ -361,7 +361,7 @@ class PenjualanService
             } elseif ($p->stok === 0) {
                 $pesan[] = 'Stok "'.$p->nama_produk.'" sedang habis.';
             } elseif ($jumlah > $p->stok) {
-                $pesan[] = 'Jumlah "'.$p->nama_produk.'" melebihi stok. Stok tersisa '.$p->stok.' unit.';
+                $pesan[] = 'Jumlah "'.$p->nama_produk.'" melebihi stok. Stok tersisa '.$p->stok.'.';
             }
         }
 

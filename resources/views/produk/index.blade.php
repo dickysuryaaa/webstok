@@ -79,7 +79,7 @@
                                 <div class="mt-1 text-sm font-semibold text-slate-900 tabular-nums">{{ Rupiah::format($p->harga_jual) }}</div>
                                 <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                                     <x-stok-badge :stok="$p->stok" :ambang="$ambang" />
-                                    <span class="text-xs tabular-nums text-slate-500">{{ $p->stok }} unit</span>
+                                    <span class="text-xs tabular-nums text-slate-500">Stok: {{ $p->stok }}</span>
                                 </div>
                                 @if ($pemilik)
                                     <dl class="mt-2 space-y-0.5 text-xs">
@@ -88,7 +88,7 @@
                                             <dd class="tabular-nums text-slate-700">{{ Rupiah::format($p->harga_beli) }}</dd>
                                         </div>
                                         <div class="flex justify-between gap-2">
-                                            <dt class="text-slate-500">Untung/unit</dt>
+                                            <dt class="text-slate-500">Untung/item</dt>
                                             <dd class="tabular-nums {{ $p->keuntungan_per_unit < 0 ? 'text-rose-600' : 'text-emerald-700' }}">{{ Rupiah::format($p->keuntungan_per_unit) }}</dd>
                                         </div>
                                     </dl>
@@ -128,7 +128,7 @@
                                     @endif
                                     <th class="px-4 py-3 text-right">Harga jual</th>
                                     @if ($pemilik)
-                                        <th class="px-4 py-3 text-right">Keuntungan/unit</th>
+                                        <th class="px-4 py-3 text-right">Keuntungan/item</th>
                                     @endif
                                     <th class="px-4 py-3 text-right">Aksi</th>
                                 </tr>

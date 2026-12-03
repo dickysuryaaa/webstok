@@ -115,10 +115,10 @@ class ChatbotStokService
         }
 
         if ($p->stok <= $ambang) {
-            return $p->nama_produk.' tersisa '.$p->stok.' unit (menipis). Harga jual '.$this->rupiah($p->harga_jual).'.';
+            return $p->nama_produk.' tersisa '.$p->stok.' (menipis). Harga jual '.$this->rupiah($p->harga_jual).'.';
         }
 
-        return $p->nama_produk.' tersedia, stok '.$p->stok.' unit. Harga jual '.$this->rupiah($p->harga_jual).'.';
+        return $p->nama_produk.' tersedia, stok '.$p->stok.'. Harga jual '.$this->rupiah($p->harga_jual).'.';
     }
 
     private function teksBantuan(): string

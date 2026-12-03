@@ -92,7 +92,7 @@
             <section>
                 <div class="flex items-center justify-between gap-2 mb-3">
                     <h3 class="font-semibold text-slate-800">Stok menipis ({{ $menipis->count() }})</h3>
-                    <span class="text-xs text-slate-500">Ambang &le; <span class="tabular-nums">{{ $ambang }}</span> unit</span>
+                    <span class="text-xs text-slate-500">Ambang &le; <span class="tabular-nums">{{ $ambang }}</span></span>
                 </div>
 
                 @if ($menipis->isEmpty())
@@ -115,7 +115,7 @@
                                         <li class="flex items-center gap-3 px-4 py-2 min-h-[56px]">
                                             <a href="{{ route('produk.index', ['q' => $p->nama_produk]) }}"
                                                class="min-w-0 flex-1 break-words text-sm font-medium text-slate-900 hover:text-emerald-700">{{ $p->nama_produk }}</a>
-                                            <span class="shrink-0 text-sm tabular-nums {{ $p->stok === 0 ? 'text-rose-600 font-semibold' : 'text-amber-700 font-semibold' }}">{{ $p->stok }} unit</span>
+                                            <span class="shrink-0 text-sm tabular-nums {{ $p->stok === 0 ? 'text-rose-600 font-semibold' : 'text-amber-700 font-semibold' }}">Stok: {{ $p->stok }}</span>
                                             @if ($pemilik)
                                                 <a href="{{ route('produk.edit', $p) }}" aria-label="Ubah {{ $p->nama_produk }}"
                                                    class="inline-flex shrink-0 items-center justify-center h-11 w-11 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-emerald-700">

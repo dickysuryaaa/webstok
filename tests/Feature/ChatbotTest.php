@@ -22,14 +22,14 @@ class ChatbotTest extends TestCase
     {
         Produk::factory()->create(['nama_produk' => 'Kopi Bubuk', 'stok' => 20, 'harga_jual' => 12500]);
 
-        $this->assertSame('Kopi Bubuk tersedia, stok 20 unit. Harga jual Rp 12.500.', $this->jawab('stok kopi bubuk ada?'));
+        $this->assertSame('Kopi Bubuk tersedia, stok 20. Harga jual Rp 12.500.', $this->jawab('stok kopi bubuk ada?'));
     }
 
     public function test_satu_hasil_stok_menipis(): void
     {
         Produk::factory()->create(['nama_produk' => 'Kopi Bubuk', 'stok' => 5, 'harga_jual' => 12500]);
 
-        $this->assertSame('Kopi Bubuk tersisa 5 unit (menipis). Harga jual Rp 12.500.', $this->jawab('stok kopi bubuk'));
+        $this->assertSame('Kopi Bubuk tersisa 5 (menipis). Harga jual Rp 12.500.', $this->jawab('stok kopi bubuk'));
     }
 
     public function test_satu_hasil_stok_habis(): void
@@ -193,7 +193,7 @@ class ChatbotTest extends TestCase
         $this->get('/chatbot')->assertOk();
         $this->postJson('/chatbot/pesan', ['pesan' => 'stok kopi bubuk'])
             ->assertOk()
-            ->assertJson(['jawaban' => 'Kopi Bubuk tersedia, stok 20 unit. Harga jual Rp 12.500.']);
+            ->assertJson(['jawaban' => 'Kopi Bubuk tersedia, stok 20. Harga jual Rp 12.500.']);
 
         $this->assertDatabaseHas('log_chatbot', ['user_id' => null, 'pertanyaan' => 'stok kopi bubuk']);
     }

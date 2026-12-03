@@ -72,7 +72,7 @@ class PenjualanController extends Controller
         return redirect()->route('penjualan.index')->with(
             'status',
             'Penjualan tercatat: '.$produk->nama_produk.' x '.$penjualan->jumlah
-                .' = '.Rupiah::format($penjualan->total_harga).'. Sisa stok: '.$produk->stok.' unit.'
+                .' = '.Rupiah::format($penjualan->total_harga).'. Sisa stok: '.$produk->stok.'.'
         );
     }
 

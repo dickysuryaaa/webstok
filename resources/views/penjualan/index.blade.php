@@ -89,10 +89,10 @@
                             <span x-show="selectedId === p.id" x-cloak class="absolute right-3 top-3 z-10 rounded-full bg-white text-emerald-600">
                                 <x-icon name="check" class="h-5 w-5" />
                             </span>
-                            <span class="block h-28 sm:h-32 w-full overflow-hidden rounded-lg bg-slate-100">
+                            <span class="flex h-36 sm:h-40 w-full items-center justify-center overflow-hidden rounded-lg bg-slate-50 p-2">
                                 <img x-show="p.gambar && !rusak[p.id]" x-cloak :src="p.gambar" :alt="p.nama" loading="lazy"
-                                     x-on:error="rusak[p.id] = true" class="w-full h-full object-cover">
-                                <span x-show="!p.gambar || rusak[p.id]" class="flex h-28 sm:h-32 w-full items-center justify-center text-slate-300" aria-hidden="true">
+                                     x-on:error="rusak[p.id] = true" class="max-h-full max-w-full object-contain">
+                                <span x-show="!p.gambar || rusak[p.id]" class="flex items-center justify-center text-slate-300" aria-hidden="true">
                                     <svg class="h-9 w-9" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
                                 </span>
                             </span>
@@ -119,7 +119,7 @@
                         <div>
                             <div class="font-semibold text-slate-900 break-words" x-text="terpilih?.nama"></div>
                             <div class="text-sm text-slate-600 tabular-nums">
-                                Bisa ditambah <span x-text="sisaTerpilih"></span> unit &middot; <span x-text="terpilih?.harga_teks"></span> / unit
+                                Bisa ditambah <span x-text="sisaTerpilih"></span> item &middot; <span x-text="terpilih?.harga_teks"></span> / item
                             </div>
                         </div>
 
@@ -163,7 +163,7 @@
                         <h3 class="font-semibold text-slate-800">
                             Keranjang
                             <span class="text-sm font-normal text-slate-500 tabular-nums" x-show="keranjang.length > 0" x-cloak
-                                  x-text="'(' + jumlahBarang + ' unit)'"></span>
+                                  x-text="'(' + jumlahBarang + ' item)'"></span>
                         </h3>
                         <button type="button" x-show="keranjang.length > 0" x-cloak @click="kosongkan()"
                                 class="min-h-[44px] px-2 text-sm font-semibold text-rose-600 hover:text-rose-700">Kosongkan</button>
@@ -192,7 +192,7 @@
                                     <div class="flex items-start justify-between gap-3">
                                         <div class="min-w-0">
                                             <div class="font-medium text-slate-900 break-words" x-text="cari(it.id)?.nama ?? 'Produk tidak ditemukan'"></div>
-                                            <div class="text-xs text-slate-500 tabular-nums" x-text="(cari(it.id)?.harga_teks ?? '-') + ' / unit'"></div>
+                                            <div class="text-xs text-slate-500 tabular-nums" x-text="(cari(it.id)?.harga_teks ?? '-') + ' / item'"></div>
                                         </div>
                                         <div class="shrink-0 font-semibold text-slate-900 tabular-nums"
                                              x-text="rp((cari(it.id)?.harga ?? 0) * it.jumlah)"></div>

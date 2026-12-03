@@ -52,7 +52,7 @@ class ProdukAksesTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('produk.create'))
             ->assertOk()
             ->assertSee('Harga beli')
-            ->assertDontSee('Keuntungan per unit');
+            ->assertDontSee('Keuntungan per item');
     }
 
     public function test_pekerja_bisa_menambah_produk_dengan_harga_beli(): void
@@ -101,7 +101,7 @@ class ProdukAksesTest extends TestCase
             ->assertDontSee('13579')
             ->assertDontSee('13.579')
             ->assertDontSee('name="harga_beli"', false)
-            ->assertDontSee('Keuntungan per unit');
+            ->assertDontSee('Keuntungan per item');
     }
 
     public function test_pekerja_tidak_bisa_menjual_di_bawah_harga_beli_tersimpan(): void
