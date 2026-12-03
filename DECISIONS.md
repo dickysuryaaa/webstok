@@ -5,10 +5,10 @@ Asumsi dan keputusan yang diambil agent selama pengerjaan.
 Tahap 1 (Setup)
 Versi Laravel: composer create-project laravel/laravel memasang Laravel 13 (PHP 8.3.16 lokal). Memenuhi syarat "Laravel 11 atau lebih baru". Breeze 2.x (Blade + Tailwind via Vite).
 Database: MySQL 8.4.3 (Laragon), database toko_stok, user root tanpa password. Database dibuat manual dengan utf8mb4_unicode_ci.
-phpunit.xml: sudah memakai SQLite :memory: (bawaan Laravel). Ditambah CHATBOT_PUBLIC=false agar tes tidak terpengaruh .env.
+phpunit.xml: sudah memakai SQLite :memory: (bawaan Laravel).
 Ekstensi pdo_sqlite mati di php.ini Laragon (;extension=pdo_sqlite). Harus diaktifkan sebelum php artisan test (Tahap 8) dapat berjalan. Tidak diubah otomatis karena di luar folder proyek.
 Zona waktu dan bahasa: config/app.php timezone Asia/Jakarta; APP_LOCALE=id, APP_FALLBACK_LOCALE=id, APP_FAKER_LOCALE=id_ID. Terjemahan dasar (auth, pagination, passwords, validation) ditulis tangan di lang/id/, tanpa paket tambahan. Teks bawaan Breeze di view masih berbahasa Inggris dan akan diterjemahkan di Tahap 7.
-config/toko.php: stok_menipis dibaca dari TOKO_STOK_MENIPIS (default 5), chatbot_public dari CHATBOT_PUBLIC (default false). Sesuai PRD, nilai chatbot_public adalah default sampai mitra mengonfirmasi (pertanyaan terbuka no. 1).
+config/toko.php: stok_menipis dibaca dari TOKO_STOK_MENIPIS (default 5).
 Kolom role: enum('pemilik','pekerja') default pekerja, ditambahkan lewat migrasi terpisah (add_role_to_users_table), bukan mengubah migrasi bawaan. role masuk #[Fillable] pada User; form registrasi Breeze tidak mengirim role, jadi tidak ada risiko mass-assignment dari publik. Registrasi publik Breeze sendiri akan ditinjau di Tahap 3 (PRD tidak menyebut fitur registrasi).
 Akun contoh (UserSeeder, idempoten via updateOrCreate):
 pemilik: pemilik@toko.test / password
@@ -36,7 +36,7 @@ Service: App\Services\ChatbotStokService::jawab() murni PHP, tanpa Request/HTTP 
 Normalisasi: tanda baca diganti spasi (bukan dihapus rapat) agar "kopi-susu" menjadi dua kata. Setiap kata kunci dicocokkan dengan LIKE %kata% (karakter % dan _ di-escape); urutan: nama persis sama dengan seluruh kata kunci dulu, lalu abjad, maksimal 5.
 Sapaan: pesan dianggap sapaan bila semua katanya sapaan; kata "selamat" diizinkan sebagai pelengkap ("selamat pagi") agar tidak dicari sebagai produk. Balasan sapaan: "Halo! Saya bisa membantu cek stok barang." + kalimat bantuan berisi contoh.
 Contoh bantuan diambil dari produk dengan id terkecil; bila tabel kosong dipakai teks "nama barang". Service hanya memilih kolom id, nama_produk, stok, harga_jual, sehingga harga_beli dan keuntungan tidak pernah dimuat.
-Akses: middleware chatbot.akses (EnsureChatbotAccess) memeriksa config('toko.chatbot_public') saat request. Bila false dan belum login: redirect ke login (halaman) atau 401 (JSON). Bila true: tamu boleh membuka /chatbot dan POST /chatbot/pesan, user_id log null. Tamu memakai guest-layout, pengguna login memakai app-layout.
+Akses: /chatbot, POST /chatbot/pesan, dan /chatbot/log berada di grup auth + role:pemilik,pekerja. Pelanggan 403, tamu redirect ke login. Tidak ada akses publik.
 Pesan kosong lewat endpoint ditolak validasi (422, "Pesan tidak boleh kosong."); bila service dipanggil langsung dengan pesan kosong, balasannya bantuan format.
 Log chatbot: GET /chatbot/log (role:pemilik, pekerja 403), paginasi 20, terbaru di atas. Link "Chatbot" di navigasi untuk semua pengguna login, "Log Chatbot" hanya pemilik.
 Tes otomatis tetap di Tahap 8; perilaku diverifikasi dengan tes sementara di database MySQL terpisah (sudah dihapus).
@@ -53,7 +53,7 @@ Tes: 3 file feature test baru (ProdukAksesTest, PenjualanTest, ChatbotTest) menc
 SQLite untuk tes di Laragon: pdo_sqlite dan sqlite3 mati di php.ini global. php.ini tidak diubah; tes dijalankan dengan salinan php.ini sementara (di luar repo) yang mengaktifkan kedua ekstensi lewat PHPRC. Pengguna lain cukup mengaktifkan ekstensi tersebut, dijelaskan di README.
 Pengecekan "tidak membocorkan harga beli" dilakukan dengan nilai harga beli yang khas (mis. 8765) lalu memastikan angka itu, keuntungan per unit, dan kata "keuntungan" tidak muncul di respons JSON chatbot, termasuk saat pemilik yang bertanya.
 Jawaban atas Pertanyaan Terbuka (PRD bagian 14), semuanya masih memakai default karena belum dikonfirmasi mitra:
-Pengguna chatbot: pemilik dan pekerja; pelanggan publik dimatikan (CHATBOT_PUBLIC=false). Mengubah ke true cukup lewat .env, tanpa perubahan kode.
+Pengguna chatbot: pemilik dan pekerja; pelanggan dan tamu tidak punya akses (flag CHATBOT_PUBLIC dihapus). Log Chatbot juga terbuka untuk pemilik dan pekerja.
 Kanal chatbot: web saja. Service dibuat tanpa ketergantungan HTTP agar WhatsApp/Telegram dapat dipasang nanti (di luar ruang lingkup saat ini).
 Pekerja tidak boleh melihat harga beli dan keuntungan (ditegakkan di query, view, dan tes).
 Stok masuk dicatat dengan mengubah stok lewat form ubah produk oleh pemilik; tidak ada fitur barang masuk terpisah.

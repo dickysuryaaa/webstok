@@ -36,7 +36,7 @@ class ChatbotController extends Controller
     public function log(): View
     {
         $log = LogChatbot::query()
-            ->with(['user:id,name', 'produk:id,nama_produk'])
+            ->with(['user:id,name,role', 'produk:id,nama_produk'])
             ->latest('id')
             ->paginate(20);
 

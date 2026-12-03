@@ -19,7 +19,7 @@
                     @foreach ($log as $l)
                         <li class="bg-white border border-slate-200/80 shadow-sm rounded-xl p-4 text-sm">
                             <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
-                                <span class="truncate font-medium text-slate-700">{{ $l->user?->name ?? 'Tamu' }}</span>
+                                <span class="truncate font-medium text-slate-700">{{ $l->user?->name ?? 'Pengguna dihapus' }}@if ($l->user) <span class="font-normal text-slate-500">({{ ucfirst($l->user->role) }})</span>@endif</span>
                                 <span class="shrink-0 tabular-nums">{{ $l->created_at->format('d/m/Y H:i') }}</span>
                             </div>
                             <div class="mt-2 flex justify-end">
@@ -52,7 +52,7 @@
                                 @foreach ($log as $l)
                                     <tr class="hover:bg-slate-50/70">
                                         <td class="px-4 py-3 whitespace-nowrap text-slate-500 tabular-nums">{{ $l->created_at->format('d/m/Y H:i') }}</td>
-                                        <td class="px-4 py-3 text-slate-700">{{ $l->user?->name ?? 'Tamu' }}</td>
+                                        <td class="px-4 py-3 text-slate-700">{{ $l->user?->name ?? 'Pengguna dihapus' }}@if ($l->user)<span class="block text-xs text-slate-500">{{ ucfirst($l->user->role) }}</span>@endif</td>
                                         <td class="px-4 py-3 font-medium text-slate-900 break-words">{{ $l->pertanyaan }}</td>
                                         <td class="px-4 py-3 text-slate-700 whitespace-pre-line break-words tabular-nums">{{ $l->jawaban }}</td>
                                         <td class="px-4 py-3 text-slate-700">{{ $l->produk?->nama_produk ?? '-' }}</td>

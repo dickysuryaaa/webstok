@@ -25,7 +25,7 @@ Proyek tugas kuliah: 3 tabel utama (`produk`, `penjualan`, `log_chatbot`) dan sa
 | Pakai chatbot | ya | ya |
 | Lihat log chatbot | ya | tidak |
 
-Pelanggan tanpa login dapat memakai chatbot hanya bila `CHATBOT_PUBLIC=true` (default `false`).
+Chatbot dan Log Chatbot hanya untuk pemilik dan pekerja yang sudah login. Pelanggan mendapat 403, tamu diarahkan ke login.
 
 ## Prasyarat
 
@@ -85,7 +85,6 @@ Pelanggan tanpa login dapat memakai chatbot hanya bila `CHATBOT_PUBLIC=true` (de
 | Variabel | Default | Fungsi |
 |---|---|---|
 | `TOKO_STOK_MENIPIS` | `5` | Ambang stok menipis (stok <= nilai ini) |
-| `CHATBOT_PUBLIC` | `false` | `true` agar `/chatbot` dapat dipakai tanpa login |
 
 ## Akun contoh
 
@@ -114,7 +113,7 @@ php artisan test
 
 Tes memakai SQLite in-memory (`phpunit.xml`), tidak menyentuh database MySQL. Bila muncul error `could not find driver`, aktifkan `extension=pdo_sqlite` dan `extension=sqlite3` di `php.ini`.
 
-Cakupan tes minimum PRD bagian 12: pembatasan akses pekerja (403), penyembunyian harga beli dan keuntungan, snapshot penjualan, penolakan jumlah melebihi stok, perubahan harga tidak mengubah penjualan lama, larangan hapus produk yang punya penjualan, seluruh kondisi balasan chatbot, chatbot tidak membocorkan harga beli, dan akses `/chatbot` sesuai `CHATBOT_PUBLIC`.
+Cakupan tes minimum PRD bagian 12: pembatasan akses pekerja (403), penyembunyian harga beli dan keuntungan, snapshot penjualan, penolakan jumlah melebihi stok, perubahan harga tidak mengubah penjualan lama, larangan hapus produk yang punya penjualan, seluruh kondisi balasan chatbot, chatbot tidak membocorkan harga beli, dan akses chatbot serta log hanya untuk pemilik dan pekerja.
 
 Catatan: `lockForUpdate()` tidak berefek di SQLite, sehingga konkurensi penjualan tidak diuji otomatis dan cukup diverifikasi manual di MySQL.
 
@@ -125,6 +124,5 @@ Catatan: `lockForUpdate()` tidak berefek di SQLite, sehingga konkurensi penjuala
 | `app/Services/ChatbotStokService.php` | Logika chatbot (tanpa ketergantungan HTTP) |
 | `app/Services/PenjualanService.php` | Transaksi penjualan dan pengurangan stok |
 | `app/Http/Middleware/EnsureUserHasRole.php` | Middleware `role:pemilik` |
-| `app/Http/Middleware/EnsureChatbotAccess.php` | Akses chatbot sesuai `CHATBOT_PUBLIC` |
 | `config/toko.php` | Ambang stok menipis dan flag chatbot publik |
 | `tests/Feature/` | Feature test |

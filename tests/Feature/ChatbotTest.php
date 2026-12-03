@@ -170,48 +170,58 @@ class ChatbotTest extends TestCase
         }
     }
 
-    public function test_log_chatbot_hanya_untuk_pemilik(): void
+    public function test_pemilik_dan_pekerja_bisa_memakai_chatbot_dan_melihat_log(): void
     {
-        $this->actingAs(User::factory()->create())->get(route('chatbot.log'))->assertForbidden();
-        $this->actingAs(User::factory()->pemilik()->create())->get(route('chatbot.log'))->assertOk();
+        $produk = Produk::factory()->create(['nama_produk' => 'Kopi Bubuk', 'stok' => 20, 'harga_beli' => 8765, 'harga_jual' => 12500]);
+
+        foreach ([User::factory()->pemilik()->create(), User::factory()->create()] as $user) {
+            $this->actingAs($user)->get('/chatbot')->assertOk();
+            $this->actingAs($user)->postJson('/chatbot/pesan', ['pesan' => 'stok kopi bubuk'])
+                ->assertOk()
+                ->assertJson(['jawaban' => 'Kopi Bubuk tersedia, stok 20. Harga jual Rp 12.500.']);
+
+            $this->actingAs($user)->get(route('chatbot.log'))
+                ->assertOk()
+                ->assertSee('Log Chatbot')
+                ->assertSee($user->name)
+                ->assertSee('stok kopi bubuk')
+                ->assertSee('Kopi Bubuk tersedia')
+                ->assertDontSee('8765')
+                ->assertDontSee('8.765')
+                ->assertDontSeeText('Keuntungan');
+        }
+
+        $this->assertSame(2, LogChatbot::where('produk_id', $produk->id)->count());
     }
 
-    public function test_chatbot_wajib_login_bila_tidak_publik(): void
+    public function test_navigasi_log_chatbot_tampil_untuk_pemilik_dan_pekerja_saja(): void
     {
-        config(['toko.chatbot_public' => false]);
+        $url = route('chatbot.log');
 
-        $this->get('/chatbot')->assertRedirect(route('login'));
-        $this->postJson('/chatbot/pesan', ['pesan' => 'stok kopi'])->assertUnauthorized();
+        $this->actingAs(User::factory()->pemilik()->create())->get(route('dashboard'))->assertSee($url, false);
+        $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertSee($url, false);
+
+        $pelanggan = User::factory()->pelanggan()->create();
+        $this->actingAs($pelanggan)->get(route('dashboard'))
+            ->assertDontSee($url, false)
+            ->assertDontSee(route('chatbot.index'), false);
+    }
+
+    public function test_pelanggan_ditolak_dari_chatbot_dan_log(): void
+    {
+        $pelanggan = User::factory()->pelanggan()->create();
+
+        $this->actingAs($pelanggan)->get('/chatbot')->assertForbidden();
+        $this->actingAs($pelanggan)->postJson('/chatbot/pesan', ['pesan' => 'stok kopi'])->assertForbidden();
+        $this->actingAs($pelanggan)->get(route('chatbot.log'))->assertForbidden();
         $this->assertSame(0, LogChatbot::count());
     }
 
-    public function test_chatbot_bisa_dibuka_tamu_bila_publik(): void
+    public function test_tamu_diarahkan_ke_login(): void
     {
-        config(['toko.chatbot_public' => true]);
-        Produk::factory()->create(['nama_produk' => 'Kopi Bubuk', 'stok' => 20, 'harga_jual' => 12500]);
-
-        $this->get('/chatbot')->assertOk();
-        $this->postJson('/chatbot/pesan', ['pesan' => 'stok kopi bubuk'])
-            ->assertOk()
-            ->assertJson(['jawaban' => 'Kopi Bubuk tersedia, stok 20. Harga jual Rp 12.500.']);
-
-        $this->assertDatabaseHas('log_chatbot', ['user_id' => null, 'pertanyaan' => 'stok kopi bubuk']);
-    }
-
-    public function test_chatbot_publik_tidak_membuka_rute_lain_untuk_tamu(): void
-    {
-        config(['toko.chatbot_public' => true]);
-
-        $this->get(route('produk.index'))->assertRedirect(route('login'));
-        $this->get(route('penjualan.index'))->assertRedirect(route('login'));
-        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->get('/chatbot')->assertRedirect(route('login'));
+        $this->post('/chatbot/pesan', ['pesan' => 'stok kopi'])->assertRedirect(route('login'));
         $this->get(route('chatbot.log'))->assertRedirect(route('login'));
-    }
-
-    public function test_pengguna_login_bisa_memakai_chatbot_saat_tidak_publik(): void
-    {
-        config(['toko.chatbot_public' => false]);
-
-        $this->actingAs(User::factory()->create())->get('/chatbot')->assertOk();
+        $this->assertSame(0, LogChatbot::count());
     }
 }

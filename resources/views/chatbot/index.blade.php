@@ -1,4 +1,3 @@
-@auth
     <x-app-layout>
         <x-slot name="header">
             <div class="flex items-center gap-3 min-w-0">
@@ -20,16 +19,3 @@
             </div>
         </div>
     </x-app-layout>
-@else
-    <x-guest-layout>
-        <div class="-m-5 sm:-m-6">
-            <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200/80">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
-                    <x-icon name="bot" />
-                </span>
-                <h2 class="font-semibold text-lg text-slate-900">Chatbot Cek Stok</h2>
-            </div>
-            @include('chatbot._chat', ['tinggi' => 'h-[70vh] min-h-[22rem]'])
-        </div>
-    </x-guest-layout>
-@endauth

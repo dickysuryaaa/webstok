@@ -61,15 +61,6 @@ Route::get('/test-midtrans-romi', function (
     }
 });
 
-// Chatbot
-Route::middleware('chatbot.akses')->group(function () {
-    Route::get('/chatbot', [ChatbotController::class, 'index'])
-        ->name('chatbot.index');
-
-    Route::post('/chatbot/pesan', [ChatbotController::class, 'pesan'])
-        ->name('chatbot.pesan');
-});
-
 Route::middleware('auth')->group(function () {
 
     // Fitur untuk pemilik dan pekerja (pelanggan tidak boleh masuk).
@@ -93,6 +84,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
         Route::post('/penjualan/keranjang', [PenjualanController::class, 'storeKeranjang'])->name('penjualan.keranjang');
 
+        // Chatbot cek stok dan log percakapan: alat bantu internal toko.
+        Route::get('/chatbot', [ChatbotController::class, 'index'])->name('chatbot.index');
+        Route::post('/chatbot/pesan', [ChatbotController::class, 'pesan'])->name('chatbot.pesan');
+        Route::get('/chatbot/log', [ChatbotController::class, 'log'])->name('chatbot.log');
+
         // Pesanan online dari pelanggan.
         Route::get('/pesanan-online', [PesananOnlineController::class, 'index'])->name('pesanan-online.index');
 
@@ -106,7 +102,6 @@ Route::middleware('auth')->group(function () {
 
     // Fitur khusus pemilik.
     Route::middleware('role:pemilik')->group(function () {
-        Route::get('/chatbot/log', [ChatbotController::class, 'log'])->name('chatbot.log');
         Route::delete('/produk/{produk}', [ProdukController::class, 'destroy'])->name('produk.destroy');
     });
 
