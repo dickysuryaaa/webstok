@@ -25,7 +25,7 @@ class PenjualanController extends Controller
 
         // Pilihan produk untuk form: tanpa harga_beli, untuk semua peran.
         $pilihan = Produk::query()
-            ->select(['id', 'nama_produk', 'stok', 'harga_jual'])
+            ->select(['id', 'nama_produk', 'stok', 'harga_jual', 'gambar'])
             ->orderBy('nama_produk')
             ->get()
             ->map(fn ($p) => [
@@ -34,6 +34,7 @@ class PenjualanController extends Controller
                 'stok' => $p->stok,
                 'harga' => $p->harga_jual,
                 'harga_teks' => Rupiah::format($p->harga_jual),
+                'gambar' => $p->gambar ? asset('storage/'.$p->gambar) : null,
             ])
             ->values();
 

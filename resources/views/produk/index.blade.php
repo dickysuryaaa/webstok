@@ -70,49 +70,41 @@
                 </x-card>
             @else
                 {{-- Kartu: layar sempit --}}
-                <ul class="space-y-3 md:hidden">
+                <ul class="grid grid-cols-2 sm:grid-cols-3 gap-3 md:hidden">
                     @foreach ($produk as $p)
-                        <li>
-                            <x-card class="p-4">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div class="flex min-w-0 items-center gap-3">
-                                        <x-produk-gambar :produk="$p" />
-                                        <div class="min-w-0 font-semibold text-slate-900 break-words">{{ $p->nama_produk }}</div>
-                                    </div>
+                        <li class="min-w-0">
+                            <x-card class="flex h-full flex-col p-2">
+                                <x-produk-foto :produk="$p" />
+                                <div class="mt-2 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-slate-900 break-words">{{ $p->nama_produk }}</div>
+                                <div class="mt-1 text-sm font-semibold text-slate-900 tabular-nums">{{ Rupiah::format($p->harga_jual) }}</div>
+                                <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                                     <x-stok-badge :stok="$p->stok" :ambang="$ambang" />
+                                    <span class="text-xs tabular-nums text-slate-500">{{ $p->stok }} unit</span>
                                 </div>
-                                <dl class="mt-3 grid grid-cols-2 gap-2 text-sm">
-                                    <div class="rounded-lg bg-slate-50 px-3 py-2">
-                                        <dt class="text-xs text-slate-500">Stok</dt>
-                                        <dd class="font-semibold tabular-nums {{ $p->stok === 0 ? 'text-rose-600' : ($p->stok <= $ambang ? 'text-amber-700' : 'text-slate-900') }}">{{ $p->stok }} unit</dd>
-                                    </div>
-                                    <div class="rounded-lg bg-slate-50 px-3 py-2">
-                                        <dt class="text-xs text-slate-500">Harga jual</dt>
-                                        <dd class="font-semibold text-slate-900 tabular-nums">{{ Rupiah::format($p->harga_jual) }}</dd>
-                                    </div>
-                                    @if ($pemilik)
-                                        <div class="rounded-lg bg-slate-50 px-3 py-2">
-                                            <dt class="text-xs text-slate-500">Harga beli</dt>
-                                            <dd class="font-medium text-slate-700 tabular-nums">{{ Rupiah::format($p->harga_beli) }}</dd>
+                                @if ($pemilik)
+                                    <dl class="mt-2 space-y-0.5 text-xs">
+                                        <div class="flex justify-between gap-2">
+                                            <dt class="text-slate-500">Beli</dt>
+                                            <dd class="tabular-nums text-slate-700">{{ Rupiah::format($p->harga_beli) }}</dd>
                                         </div>
-                                        <div class="rounded-lg bg-slate-50 px-3 py-2">
-                                            <dt class="text-xs text-slate-500">Keuntungan/unit</dt>
-                                            <dd class="font-medium tabular-nums {{ $p->keuntungan_per_unit < 0 ? 'text-rose-600' : 'text-emerald-700' }}">{{ Rupiah::format($p->keuntungan_per_unit) }}</dd>
+                                        <div class="flex justify-between gap-2">
+                                            <dt class="text-slate-500">Untung/unit</dt>
+                                            <dd class="tabular-nums {{ $p->keuntungan_per_unit < 0 ? 'text-rose-600' : 'text-emerald-700' }}">{{ Rupiah::format($p->keuntungan_per_unit) }}</dd>
                                         </div>
-                                    @endif
-                                </dl>
-                                <div class="mt-3 grid {{ $pemilik ? 'grid-cols-3' : 'grid-cols-2' }} gap-2">
+                                    </dl>
+                                @endif
+                                <div class="mt-auto grid grid-cols-2 gap-1.5 pt-2">
                                     <a href="{{ route('produk.edit', $p) }}"
-                                       class="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                                       class="inline-flex items-center justify-center gap-1 min-h-[44px] rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                                         <x-icon name="pencil" class="h-4 w-4" /> Ubah
                                     </a>
                                     <a href="{{ route('produk.gambar.edit', $p) }}"
-                                       class="inline-flex items-center justify-center min-h-[44px] rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                                       class="inline-flex items-center justify-center min-h-[44px] rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                                         Gambar
                                     </a>
                                     @if ($pemilik)
                                         <button type="button" @click="konfirmasi(@js(route('produk.destroy', $p)), @js($p->nama_produk))"
-                                                class="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-rose-200 text-sm font-semibold text-rose-600 hover:bg-rose-50">
+                                                class="col-span-2 inline-flex items-center justify-center gap-1 min-h-[44px] rounded-lg border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50">
                                             <x-icon name="trash" class="h-4 w-4" /> Hapus
                                         </button>
                                     @endif

@@ -31,6 +31,7 @@
                 produk: @js($pilihan),
                 keranjang: @js($keranjangAwal),
                 kataKunci: '',
+                rusak: {},
                 selectedId: null,
                 jumlah: 1,
                 kirim: false,
@@ -82,13 +83,20 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                     <template x-for="p in hasil" :key="p.id">
                         <button type="button" @click="pilih(p)" :disabled="sisa(p) < 1"
-                                class="relative min-w-0 text-left rounded-xl border bg-white p-3 shadow-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                class="relative min-w-0 text-left rounded-xl border bg-white p-2 shadow-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-emerald-500"
                                 :class="(selectedId === p.id ? 'border-emerald-600 ring-2 ring-emerald-600' : 'border-slate-200')
                                     + (sisa(p) < 1 ? ' opacity-50 cursor-not-allowed' : ' hover:border-emerald-400 active:bg-emerald-50')">
-                            <span x-show="selectedId === p.id" x-cloak class="absolute right-2 top-2 text-emerald-600">
+                            <span x-show="selectedId === p.id" x-cloak class="absolute right-3 top-3 z-10 rounded-full bg-white text-emerald-600">
                                 <x-icon name="check" class="h-5 w-5" />
                             </span>
-                            <span class="block pe-6 text-sm font-semibold text-slate-900 break-words" x-text="p.nama"></span>
+                            <span class="block h-28 sm:h-32 w-full overflow-hidden rounded-lg bg-slate-100">
+                                <img x-show="p.gambar && !rusak[p.id]" x-cloak :src="p.gambar" :alt="p.nama" loading="lazy"
+                                     x-on:error="rusak[p.id] = true" class="w-full h-full object-cover">
+                                <span x-show="!p.gambar || rusak[p.id]" class="flex h-28 sm:h-32 w-full items-center justify-center text-slate-300" aria-hidden="true">
+                                    <svg class="h-9 w-9" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+                                </span>
+                            </span>
+                            <span class="mt-2 block text-sm font-semibold leading-snug text-slate-900 line-clamp-2 break-words" x-text="p.nama"></span>
                             <span class="mt-1 block text-sm text-slate-700 tabular-nums" x-text="p.harga_teks"></span>
                             <span class="mt-2 inline-block rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ring-1 ring-inset"
                                   :class="p.stok === 0 ? 'bg-rose-50 text-rose-700 ring-rose-600/20' : (p.stok <= ambang ? 'bg-amber-50 text-amber-800 ring-amber-500/30' : 'bg-emerald-50 text-emerald-700 ring-emerald-600/20')"

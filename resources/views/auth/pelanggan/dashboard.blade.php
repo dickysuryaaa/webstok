@@ -219,12 +219,6 @@
             font-size: 13px;
         }
 
-        .customer-product-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-        }
-
         .customer-product-card {
             min-width: 0;
             overflow: hidden;
@@ -239,40 +233,16 @@
             box-shadow: 0 5px 14px rgba(15, 23, 42, 0.09);
         }
 
-        .customer-product-image {
-            width: 100%;
-            height: 175px;
-            overflow: hidden;
-            background: #f1f5f9;
-        }
-
-        .customer-product-image img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .customer-product-placeholder {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            color: #94a3b8;
-        }
-
         .customer-product-info {
-            padding: 15px;
+            padding: 10px;
         }
 
         .customer-product-name {
-            min-height: 40px;
+            min-height: 36px;
             margin: 0;
             color: #0f172a;
-            font-size: 14px;
+            font-size: 13px;
+            line-height: 18px;
             font-weight: 600;
         }
 
@@ -285,7 +255,7 @@
         .customer-product-price {
             margin-top: 3px;
             color: #047857;
-            font-size: 19px;
+            font-size: 16px;
             font-weight: 700;
         }
 
@@ -293,9 +263,10 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            margin-top: 14px;
-            padding-top: 12px;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 10px;
             border-top: 1px solid #f1f5f9;
             font-size: 12px;
         }
@@ -440,21 +411,12 @@
                 width: 100%;
             }
 
-            .customer-product-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
         }
 
         @media (max-width: 560px) {
 
             .customer-catalog {
                 padding: 18px 14px;
-            }
-
-            .customer-product-grid {
-                grid-template-columns: 1fr;
-                gap: 14px;
             }
 
             .customer-catalog-footer {
@@ -477,8 +439,8 @@
             background: #0f766e;
             color: #fff;
             font-weight: 600;
-            font-size: 14px;
-            padding: 9px 12px;
+            font-size: 13px;
+            padding: 9px 6px;
             cursor: pointer;
         }
         .keranjang-tombol-tambah:disabled { background: #cbd5e1; cursor: not-allowed; }
@@ -787,67 +749,37 @@
 
         @else
 
-            <div class="customer-product-grid">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
 
                 @foreach ($produk as $p)
 
                     <div class="customer-product-card">
 
                         <!-- Gambar Produk -->
-                        <div class="customer-product-image">
-
-                            @if ($p->gambar)
-
-                                <img
-                                    src="{{ asset('storage/'.$p->gambar) }}"
-                                    alt="{{ $p->nama_produk }}"
-                                    loading="lazy"
-                                >
-
-                            @else
-
-                                <div class="customer-product-placeholder">
-
-                                    <span class="text-xs">
-                                        Gambar belum tersedia
-                                    </span>
-
-                                </div>
-
-                            @endif
-
-                        </div>
+                        <x-produk-foto :produk="$p" />
 
                         <div class="customer-product-info">
 
-                            <h3 class="customer-product-name">
+                            <h3 class="customer-product-name line-clamp-2">
                                 {{ $p->nama_produk }}
                             </h3>
 
-                            <p class="customer-product-price-label">
-                                Harga Produk
-                            </p>
-
-                            <p class="customer-product-price">
+                            <p class="customer-product-price tabular-nums">
                                 Rp {{ number_format($p->harga_jual, 0, ',', '.') }}
                             </p>
 
                             <div class="customer-product-stock">
 
-                                <span class="customer-stock-label">
-                                    Stok tersedia
-                                </span>
-
                                 @if ($p->stok === 0)
 
                                     <span class="customer-stock-empty">
-                                        Habis (0)
+                                        Habis
                                     </span>
 
                                 @elseif ($p->stok <= (int) config('toko.stok_menipis', 5))
 
                                     <span class="customer-stock-low">
-                                        Hampir Habis ({{ $p->stok }})
+                                        Menipis ({{ $p->stok }})
                                     </span>
 
                                 @else

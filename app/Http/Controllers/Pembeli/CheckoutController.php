@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pembeli;
 
 use App\Http\Controllers\Controller;
+use App\Models\Penjualan;
 use App\Models\Produk;
 use App\Models\Pesanan;
 use App\Services\MidtransPembeliService;
@@ -329,7 +330,10 @@ class CheckoutController extends Controller
                         }
                     }
 
-                    // Kurangi stok seluruh produk.
+                    $waktu = now('Asia/Jakarta');
+
+                    // Kurangi stok dan catat penjualan (snapshot harga saat pesanan dibuat).
+                    // Satu baris penjualan per produk, semuanya memakai kode pesanan sebagai kode_transaksi.
                     foreach ($detail as $item) {
                         $produk = $produkDatabase->get(
                             $item->produk_id
@@ -339,12 +343,24 @@ class CheckoutController extends Controller
                             'stok',
                             $item->jumlah
                         );
+
+                        Penjualan::create([
+                            'kode_transaksi' => $order->kode_pesanan,
+                            'produk_id' => $produk->id,
+                            'user_id' => $order->user_id,
+                            'jumlah' => $item->jumlah,
+                            'total_harga' => $item->harga_satuan * $item->jumlah,
+                            'keuntungan' => ($item->harga_satuan - $produk->harga_beli) * $item->jumlah,
+                            'metode_pembayaran' => 'online',
+                            'status_pembayaran' => 'lunas',
+                            'tanggal_penjualan' => $waktu,
+                        ]);
                     }
 
                     $order->status_pembayaran = $status;
                     $order->status_pesanan = 'dibayar';
-                    $order->paid_at = now();
-                    $order->stok_dikurangi_at = now();
+                    $order->paid_at = $waktu;
+                    $order->stok_dikurangi_at = $waktu;
                     $order->save();
 
                     return 'berhasil';
