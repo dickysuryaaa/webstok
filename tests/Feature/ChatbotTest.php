@@ -170,7 +170,7 @@ class ChatbotTest extends TestCase
         }
     }
 
-    public function test_pemilik_dan_pekerja_bisa_memakai_chatbot_dan_melihat_log(): void
+    public function test_pemilik_dan_pekerja_bisa_memakai_chatbot_tapi_log_hanya_pemilik(): void
     {
         $produk = Produk::factory()->create(['nama_produk' => 'Kopi Bubuk', 'stok' => 20, 'harga_beli' => 8765, 'harga_jual' => 12500]);
 
@@ -179,6 +179,12 @@ class ChatbotTest extends TestCase
             $this->actingAs($user)->postJson('/chatbot/pesan', ['pesan' => 'stok kopi bubuk'])
                 ->assertOk()
                 ->assertJson(['jawaban' => 'Kopi Bubuk tersedia, stok 20. Harga jual Rp 12.500.']);
+
+            if (! $user->isPemilik()) {
+                $this->actingAs($user)->get(route('chatbot.log'))->assertForbidden();
+
+                continue;
+            }
 
             $this->actingAs($user)->get(route('chatbot.log'))
                 ->assertOk()
@@ -194,12 +200,14 @@ class ChatbotTest extends TestCase
         $this->assertSame(2, LogChatbot::where('produk_id', $produk->id)->count());
     }
 
-    public function test_navigasi_log_chatbot_tampil_untuk_pemilik_dan_pekerja_saja(): void
+    public function test_navigasi_log_chatbot_tampil_untuk_pemilik_saja(): void
     {
         $url = route('chatbot.log');
 
         $this->actingAs(User::factory()->pemilik()->create())->get(route('dashboard'))->assertSee($url, false);
-        $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertSee($url, false);
+        $this->actingAs(User::factory()->create())->get(route('dashboard'))
+            ->assertDontSee($url, false)
+            ->assertSee(route('chatbot.index'), false);
 
         $pelanggan = User::factory()->pelanggan()->create();
         $this->actingAs($pelanggan)->get(route('dashboard'))

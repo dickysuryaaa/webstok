@@ -69,9 +69,7 @@ Route::middleware('auth')->group(function () {
         // Melihat produk.
         Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
 
-        // Tambah dan ubah produk: pemilik DAN pekerja (pekerja terbatas, diatur di request/controller/view).
-        Route::get('/produk/create', [ProdukController::class, 'create'])->name('produk.create');
-        Route::post('/produk', [ProdukController::class, 'store'])->name('produk.store');
+        // Ubah produk: pemilik DAN pekerja (pekerja hanya stok dan gambar, diatur di request/controller/view).
         Route::get('/produk/{produk}/edit', [ProdukController::class, 'edit'])->name('produk.edit');
         Route::put('/produk/{produk}', [ProdukController::class, 'update'])->name('produk.update');
 
@@ -84,10 +82,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
         Route::post('/penjualan/keranjang', [PenjualanController::class, 'storeKeranjang'])->name('penjualan.keranjang');
 
-        // Chatbot cek stok dan log percakapan: alat bantu internal toko.
+        // Chatbot cek stok: alat bantu internal toko.
         Route::get('/chatbot', [ChatbotController::class, 'index'])->name('chatbot.index');
         Route::post('/chatbot/pesan', [ChatbotController::class, 'pesan'])->name('chatbot.pesan');
-        Route::get('/chatbot/log', [ChatbotController::class, 'log'])->name('chatbot.log');
 
         // Pesanan online dari pelanggan.
         Route::get('/pesanan-online', [PesananOnlineController::class, 'index'])->name('pesanan-online.index');
@@ -102,7 +99,13 @@ Route::middleware('auth')->group(function () {
 
     // Fitur khusus pemilik.
     Route::middleware('role:pemilik')->group(function () {
+        // Tambah produk dan hapus produk.
+        Route::get('/produk/create', [ProdukController::class, 'create'])->name('produk.create');
+        Route::post('/produk', [ProdukController::class, 'store'])->name('produk.store');
         Route::delete('/produk/{produk}', [ProdukController::class, 'destroy'])->name('produk.destroy');
+
+        // Log percakapan chatbot semua pengguna (audit).
+        Route::get('/chatbot/log', [ChatbotController::class, 'log'])->name('chatbot.log');
     });
 
     // Semua role yang sudah login boleh mengelola profilnya sendiri.

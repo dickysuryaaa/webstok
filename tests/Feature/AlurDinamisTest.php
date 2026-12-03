@@ -37,7 +37,7 @@ class AlurDinamisTest extends TestCase
         $this->actingAs($pekerja)->get(route('penjualan.index'))->assertSee('Barang Tampil')->assertSee('Rp 4.500');
     }
 
-    public function test_tombol_tambah_dan_ubah_terlihat_untuk_semua_tapi_hapus_hanya_untuk_pemilik(): void
+    public function test_tombol_ubah_untuk_semua_tapi_tambah_dan_hapus_hanya_untuk_pemilik(): void
     {
         Produk::factory()->create();
 
@@ -46,7 +46,7 @@ class AlurDinamisTest extends TestCase
             ->assertSee('Tambah Produk')->assertSee('Ubah')->assertSee('Hapus produk?');
 
         $this->actingAs(User::factory()->create())->get(route('produk.index'))
-            ->assertSee('Tambah Produk')->assertSee('Ubah')->assertDontSee('Hapus produk?');
+            ->assertDontSee('Tambah Produk')->assertSee('Ubah')->assertDontSee('Hapus produk?');
     }
 
     public function test_form_ubah_memuat_nilai_lama(): void

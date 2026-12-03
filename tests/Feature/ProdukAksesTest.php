@@ -47,34 +47,39 @@ class ProdukAksesTest extends TestCase
         $this->assertDatabaseHas('produk', ['id' => $produk->id]);
     }
 
-    public function test_pekerja_bisa_membuka_form_tambah_tanpa_kotak_keuntungan(): void
+    public function test_pekerja_tidak_bisa_membuka_form_tambah(): void
     {
-        $this->actingAs(User::factory()->create())->get(route('produk.create'))
-            ->assertOk()
-            ->assertSee('Harga beli')
-            ->assertDontSee('Keuntungan per item');
+        $this->actingAs(User::factory()->create())->get(route('produk.create'))->assertForbidden();
     }
 
-    public function test_pekerja_bisa_menambah_produk_dengan_harga_beli(): void
+    public function test_pekerja_tidak_bisa_menambah_produk(): void
     {
         $this->actingAs(User::factory()->create())
             ->post(route('produk.store'), $this->dataProduk())
-            ->assertRedirect(route('produk.index'));
+            ->assertForbidden();
 
-        $this->assertDatabaseHas('produk', [
-            'nama_produk' => 'Produk Baru',
-            'harga_beli' => 1000,
-            'harga_jual' => 1500,
-        ]);
+        $this->assertDatabaseMissing('produk', ['nama_produk' => 'Produk Baru']);
     }
 
-    public function test_pekerja_bisa_mengubah_nama_stok_dan_harga_jual_tapi_harga_beli_tetap(): void
+    public function test_pekerja_tidak_melihat_tombol_tambah_produk(): void
+    {
+        $this->actingAs(User::factory()->create())->get(route('produk.index'))
+            ->assertOk()
+            ->assertDontSee(route('produk.create'), false);
+    }
+
+    public function test_pekerja_tidak_bisa_melihat_log_chatbot(): void
+    {
+        $this->actingAs(User::factory()->create())->get(route('chatbot.log'))->assertForbidden();
+    }
+
+    public function test_pekerja_hanya_bisa_mengubah_stok_dan_nama_harga_tetap(): void
     {
         $produk = Produk::factory()->create([
             'nama_produk' => 'Barang Lama', 'stok' => 10, 'harga_beli' => 13579, 'harga_jual' => 24680,
         ]);
 
-        // Pekerja sengaja mencoba menyelipkan harga_beli: harus diabaikan.
+        // Pekerja sengaja mencoba menyelipkan nama dan harga: harus diabaikan.
         $this->actingAs(User::factory()->create())
             ->put(route('produk.update', $produk), [
                 'nama_produk' => 'Barang Diubah',
@@ -85,38 +90,28 @@ class ProdukAksesTest extends TestCase
             ->assertRedirect(route('produk.index'));
 
         $produk->refresh();
-        $this->assertSame('Barang Diubah', $produk->nama_produk);
+        $this->assertSame('Barang Lama', $produk->nama_produk);
         $this->assertSame(33, $produk->stok);
-        $this->assertSame(30000, $produk->harga_jual);
+        $this->assertSame(24680, $produk->harga_jual);
         $this->assertSame(13579, $produk->harga_beli);
     }
 
-    public function test_form_ubah_untuk_pekerja_tidak_memuat_harga_beli(): void
+    public function test_form_ubah_untuk_pekerja_hanya_memuat_stok_dan_gambar(): void
     {
-        $produk = Produk::factory()->create(['harga_beli' => 13579, 'harga_jual' => 24680]);
+        $produk = Produk::factory()->create(['nama_produk' => 'Barang Form', 'harga_beli' => 13579, 'harga_jual' => 24680]);
 
         $this->actingAs(User::factory()->create())->get(route('produk.edit', $produk))
             ->assertOk()
-            ->assertSee('value="24680"', false)
+            ->assertSee('Barang Form')
+            ->assertSee('name="stok"', false)
+            ->assertSee('name="gambar"', false)
+            ->assertDontSee('24680')
             ->assertDontSee('13579')
             ->assertDontSee('13.579')
+            ->assertDontSee('name="nama_produk"', false)
+            ->assertDontSee('name="harga_jual"', false)
             ->assertDontSee('name="harga_beli"', false)
             ->assertDontSee('Keuntungan per item');
-    }
-
-    public function test_pekerja_tidak_bisa_menjual_di_bawah_harga_beli_tersimpan(): void
-    {
-        $produk = Produk::factory()->create(['harga_beli' => 13579, 'harga_jual' => 24680]);
-
-        $this->actingAs(User::factory()->create())
-            ->put(route('produk.update', $produk), [
-                'nama_produk' => $produk->nama_produk,
-                'stok' => $produk->stok,
-                'harga_jual' => 100,
-            ])
-            ->assertSessionHasErrors(['harga_jual' => 'Harga jual terlalu rendah. Hubungi pemilik toko untuk mengubahnya.']);
-
-        $this->assertSame(24680, $produk->fresh()->harga_jual);
     }
 
     public function test_pemilik_bisa_tambah_ubah_hapus_produk(): void

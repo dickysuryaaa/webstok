@@ -16,7 +16,9 @@
         $menu[] = ['Pesanan Online', 'Online', 'pesanan-online.index', 'pesanan-online.index', 'receipt'];
         $menu[] = ['Produk', 'Produk', 'produk.index', 'produk.*', 'box'];
         $menu[] = ['Chatbot', 'Chatbot', 'chatbot.index', 'chatbot.index', 'chat'];
-        $menu[] = ['Log Chatbot', 'Log', 'chatbot.log', 'chatbot.log', 'list'];
+        if ($pengguna->isPemilik()) {
+            $menu[] = ['Log Chatbot', 'Log', 'chatbot.log', 'chatbot.log', 'list'];
+        }
     }
 @endphp
 

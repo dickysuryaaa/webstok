@@ -3,15 +3,15 @@
     $angka = $field.' ps-10 tabular-nums';
 
     $pemilik = auth()->user()->isPemilik();
-    // Harga beli tampil untuk pemilik, atau untuk siapa pun saat MENAMBAH produk.
-    // Pekerja yang MENGUBAH produk tidak boleh melihat harga beli yang tersimpan.
-    $tampilBeli = $pemilik || ! $produk->exists;
+    // Harga beli dan harga jual hanya bisa dilihat dan diubah pemilik.
+    // Pekerja hanya mengubah stok dan gambar.
+    $tampilBeli = $pemilik;
 @endphp
 
 <form method="POST" action="{{ $action }}" class="space-y-5" enctype="multipart/form-data"
       x-data="{
           beli: @js($tampilBeli ? (string) old('harga_beli', $produk->harga_beli) : ''),
-          jual: @js((string) old('harga_jual', $produk->harga_jual)),
+          jual: @js($pemilik ? (string) old('harga_jual', $produk->harga_jual) : ''),
           rugiDicentang: @js((bool) old('konfirmasi_rugi')),
           get b() { const n = parseInt(this.beli, 10); return Number.isFinite(n) ? n : null; },
           get j() { const n = parseInt(this.jual, 10); return Number.isFinite(n) ? n : null; },
@@ -26,10 +26,16 @@
     @endif
 
     <div>
-        <x-input-label for="nama_produk" value="Nama produk" />
-        <input id="nama_produk" name="nama_produk" type="text" maxlength="150" required class="{{ $field }}"
-               value="{{ old('nama_produk', $produk->nama_produk) }}">
-        <x-input-error :messages="$errors->get('nama_produk')" class="mt-2" />
+        @if ($pemilik)
+            <x-input-label for="nama_produk" value="Nama produk" />
+            <input id="nama_produk" name="nama_produk" type="text" maxlength="150" required class="{{ $field }}"
+                   value="{{ old('nama_produk', $produk->nama_produk) }}">
+            <x-input-error :messages="$errors->get('nama_produk')" class="mt-2" />
+        @else
+            <span class="block text-sm font-medium text-slate-700">Nama produk</span>
+            <p class="mt-1 text-base font-semibold text-slate-900">{{ $produk->nama_produk }}</p>
+            <p class="mt-1 text-xs text-slate-500">Nama dan harga produk hanya dapat diubah oleh pemilik toko.</p>
+        @endif
     </div>
 
     {{-- Gambar produk (opsional) --}}
@@ -60,7 +66,8 @@
         <x-input-error :messages="$errors->get('stok')" class="mt-2" />
     </div>
 
-    <div class="grid gap-5 {{ $tampilBeli ? 'sm:grid-cols-2' : '' }}">
+    @if ($pemilik)
+    <div class="grid gap-5 sm:grid-cols-2">
         @if ($tampilBeli)
             <div>
                 <x-input-label for="harga_beli" value="Harga beli (Rp)" />
@@ -83,6 +90,7 @@
             <x-input-error :messages="$errors->get('harga_jual')" class="mt-2" />
         </div>
     </div>
+    @endif
 
     {{-- Kalkulasi langsung keuntungan per item (hanya pemilik) --}}
     @if ($pemilik)

@@ -116,12 +116,10 @@
                                             <a href="{{ route('produk.index', ['q' => $p->nama_produk]) }}"
                                                class="min-w-0 flex-1 break-words text-sm font-medium text-slate-900 hover:text-emerald-700">{{ $p->nama_produk }}</a>
                                             <span class="shrink-0 text-sm tabular-nums {{ $p->stok === 0 ? 'text-rose-600 font-semibold' : 'text-amber-700 font-semibold' }}">Stok: {{ $p->stok }}</span>
-                                            @if ($pemilik)
-                                                <a href="{{ route('produk.edit', $p) }}" aria-label="Ubah {{ $p->nama_produk }}"
-                                                   class="inline-flex shrink-0 items-center justify-center h-11 w-11 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-emerald-700">
-                                                    <x-icon name="pencil" class="h-5 w-5" />
-                                                </a>
-                                            @endif
+                                            <a href="{{ route('produk.edit', $p) }}" aria-label="Ubah {{ $p->nama_produk }}"
+                                               class="inline-flex shrink-0 items-center justify-center h-11 w-11 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-emerald-700">
+                                                <x-icon name="pencil" class="h-5 w-5" />
+                                            </a>
                                         </li>
                                     @endforeach
                                 </ul>

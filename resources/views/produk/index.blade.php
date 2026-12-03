@@ -11,11 +11,13 @@
                 <h2 class="font-bold text-xl text-slate-900 leading-tight">Produk</h2>
                 <p class="mt-0.5 text-sm text-slate-500 tabular-nums">{{ $produk->total() }} produk</p>
             </div>
-            <a href="{{ route('produk.create') }}"
-               class="inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-emerald-600 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
-                <x-icon name="plus" class="h-5 w-5" />
-                Tambah Produk
-            </a>
+            @if ($pemilik)
+                <a href="{{ route('produk.create') }}"
+                   class="inline-flex shrink-0 items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-emerald-600 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
+                    <x-icon name="plus" class="h-5 w-5" />
+                    Tambah Produk
+                </a>
+            @endif
         </div>
     </x-slot>
 
